@@ -1,17 +1,18 @@
 import { Badge } from "@/components/ui/badge";
 
 export function StatusBadge({ status }: { status: string }) {
-  const good = ["healthy", "succeeded", "up_to_date", "deployed"].includes(
+  const good = ["healthy", "succeeded", "up_to_date", "deployed", "ok"].includes(
     status,
   );
-  const bad = [
-    "failed",
-    "failing",
-    "unavailable",
-    "quota_exhausted",
-    "ci_failed",
-    "needs_attention",
-  ].includes(status);
+  const bad =
+    [
+      "failed",
+      "failing",
+      "unavailable",
+      "quota_exhausted",
+      "ci_failed",
+      "needs_attention",
+    ].includes(status) || status.startsWith("exit ");
   return (
     <Badge
       variant="outline"

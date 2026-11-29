@@ -274,3 +274,12 @@ Event names: `AnalyticsEvents` in `src/lib/analytics.ts`. The "why" for each eve
 **Actually:** `next/font/google` downloads the fonts during every build. On the VM that download failed now and then ("next/font/google queries have exactly one entry", Module not found for the font URL), which failed the autodeploy build of `cd0305a` (2026-11-26) while the same commit built locally and in CI. The files in `src/app/fonts/` are the latin subsets from Fontsource 5.3.0 (the same Google Fonts files, SIL OFL; licences next to them), at the weights the site uses: Plex Sans 400/500/600, Plex Mono 400/500, Press Start 2P 400.
 **If you change it:** don't go back to `next/font/google`. A new weight needs its woff2 added and listed in `layout.tsx` (D-004 caps weights at 600).
 **Where:** `src/app/layout.tsx`, `src/app/fonts/`.
+
+### G-047: Admin nav tabs are `relative`, and cron times are computed on the server
+**Looks like:** the `relative` on each admin nav link does nothing, and the job list could compute next runs in the browser.
+**Actually:**
+- **Nav tabs:** the count badges have `sr-only` text, which is `position: absolute`. Without a positioned ancestor inside the scrolling nav, it escaped the nav's `overflow-x-auto` and made the whole page scroll sideways at 375px (found 2026-11-29).
+- **Cron times:** schedules are in the VM's time zone, so next and previous runs are computed in the site-status route on the VM, and the browser only formats the ISO times.
+- **Crontab fallback:** `crontab -l` is a setuid binary. If the website's systemd unit ever gets `NoNewPrivileges`, the route reads the snapshot `~/.local/state/aggiesbp-cron/crontab.txt` instead.
+
+**Where:** `src/components/admin/admin-shell.tsx`, `src/app/api/admin/site-status/route.ts`, `src/lib/cron-schedule.ts`.

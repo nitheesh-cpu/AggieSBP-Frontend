@@ -7,8 +7,14 @@
  */
 
 import type { AutodeployStatus } from "./autodeploy-status";
+import type { CronOverview } from "./cron-jobs";
 
-export type { AutodeploySide, AutodeployStatus } from "./autodeploy-status";
+export type {
+  AutodeploySide,
+  AutodeployStatus,
+  DeployHistoryEntry,
+} from "./autodeploy-status";
+export type { CronJob, CronOverview } from "./cron-jobs";
 
 export type MergeStatus = "proposed" | "confirmed" | "rejected";
 
@@ -215,8 +221,16 @@ export interface SiteStatus {
     | null;
   /** Missing from a site built before autodeploy reporting. */
   autodeploy?: AutodeployStatus | null;
+  /** Every scheduled job on the VM. Missing from a site built before 2026-11-29. */
+  cron?: CronOverview | null;
 }
 export const getSiteStatus = () => adminFetch<SiteStatus>("/admin/site-status");
+
+/** The end of the VM's autodeploy log (src/app/api/admin/autodeploy-log); null lines off the VM. */
+export const getAutodeployLog = () =>
+  adminFetch<{ lines: string[] | null; modifiedAt: string | null }>(
+    "/admin/autodeploy-log",
+  );
 
 export const getGpaRun = () =>
   adminFetch<GpaRun | null>("/admin/operations/gpa");

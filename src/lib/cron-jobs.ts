@@ -93,19 +93,33 @@ export function buildCronJobs({
 }): CronJob[] {
   const byName = new Map(recorders.map((status) => [status.name, status]));
   const used = new Set<string>();
+  // Autodeploy reports through its own status file, not the recorder.
+  const autodeployRun: CronJobRun | null = autodeploy
+    ? {
+        startedAt: autodeploy.checkedAt,
+        endedAt: autodeploy.checkedAt,
+        exitCode: null,
+        durationSeconds: null,
+        running: false,
+        interrupted: false,
+        runs: [],
+        outputTail: [],
+      }
+    : null;
   const jobs: CronJob[] = entries.map((entry) => {
     const status = entry.recorderName ? byName.get(entry.recorderName) : undefined;
     if (status) used.add(status.name);
+    const isAutodeploy = entry.name === "aggiesbp-autodeploy" && autodeployRun !== null;
     return {
       id: entry.name,
       label: entry.label,
       schedule: entry.schedule,
       ...timing(entry.schedule, now),
       command: entry.command,
-      source: "crontab",
+      source: isAutodeploy ? "autodeploy" : "crontab",
       cronitorKey: entry.cronitorKey,
       gpa: entry.gpa,
-      run: status ? fromRecorder(status, isAlive) : null,
+      run: status ? fromRecorder(status, isAlive) : isAutodeploy ? autodeployRun : null,
     };
   });
 
@@ -126,7 +140,7 @@ export function buildCronJobs({
     });
   }
 
-  if (autodeploy && !jobs.some((job) => job.id === "aggiesbp-autodeploy")) {
+  if (autodeployRun && !jobs.some((job) => job.id === "aggiesbp-autodeploy")) {
     jobs.push({
       id: "aggiesbp-autodeploy",
       label: "Autodeploy",
@@ -136,16 +150,7 @@ export function buildCronJobs({
       source: "autodeploy",
       cronitorKey: null,
       gpa: false,
-      run: {
-        startedAt: autodeploy.checkedAt,
-        endedAt: autodeploy.checkedAt,
-        exitCode: null,
-        durationSeconds: null,
-        running: false,
-        interrupted: false,
-        runs: [],
-        outputTail: [],
-      },
+      run: autodeployRun,
     });
   }
   return jobs;

@@ -51,6 +51,8 @@ function scriptName(parts: string[]): string | null {
     const folder = path.split("/").slice(-2, -1)[0];
     return folder || match[1];
   }
+  // `cd /home/opc/ibm-scraper && ... && node scraper.js`: the folder names the job.
+  if (parts[0] === "cd" && parts[1]) return basename(parts[1]) || null;
   const first = parts[0] ? basename(parts[0]) : "";
   return first || null;
 }
@@ -145,7 +147,11 @@ export function parseCrontab(text: string): CrontabEntry[] {
     if (!line) continue;
     if (line.startsWith("#")) {
       const named = /^#\s*Name:\s*(.+)$/i.exec(line);
-      if (named) label = named[1].trim().slice(0, 80);
+      // "autodeploy (tools/deploy/README.md ...)": the note in brackets is for people editing the crontab.
+      if (named) {
+        const text = named[1].replace(/\s*\(.*\)\s*$/, "").trim().slice(0, 80);
+        label = text ? text.charAt(0).toUpperCase() + text.slice(1) : null;
+      }
       continue;
     }
     if (ENV_LINE.test(line)) continue;
@@ -179,4 +185,16 @@ export function parseCrontab(text: string): CrontabEntry[] {
     label = null;
   }
   return entries;
+}
+
+/** Several crontabs (opc's, then the copy of root's), with names kept unique across them. */
+export function parseCrontabs(texts: string[]): CrontabEntry[] {
+  const used = new Map<string, number>();
+  return texts.flatMap((text) =>
+    parseCrontab(text).map((entry) => {
+      const seen = used.get(entry.name) ?? 0;
+      used.set(entry.name, seen + 1);
+      return seen ? { ...entry, name: `${entry.name}-${seen + 1}` } : entry;
+    }),
+  );
 }

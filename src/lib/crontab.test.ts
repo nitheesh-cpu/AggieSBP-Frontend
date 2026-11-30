@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { displayCommand, parseCrontab } from "./crontab.ts";
+import { displayCommand, parseCrontab, parseCrontabs } from "./crontab.ts";
 
 const CRONTAB = `
 # m h dom mon dow command
@@ -60,6 +60,23 @@ test("a # Name: comment only labels the next job", () => {
   assert.equal(jobs[0].name, "aggiesbp-autodeploy");
   assert.equal(jobs[0].command, "~/bin/aggiesbp-autodeploy.sh");
   assert.equal(jobs[1].label, "Y");
+});
+
+test("several crontabs keep names unique, and bracketed notes leave labels", () => {
+  const jobs = parseCrontabs([
+    "0 1 * * * /a/sync.sh\n",
+    "# Name: autodeploy (tools/deploy/README.md in the parent repo)\n*/5 * * * * /usr/sbin/runuser -u opc -- /home/opc/bin/aggiesbp-autodeploy.sh\n0 2 * * * /b/sync.sh\n",
+  ]);
+  assert.deepEqual(jobs.map((job) => [job.name, job.label]), [
+    ["sync", "Sync"],
+    ["aggiesbp-autodeploy", "Autodeploy"],
+    ["sync-2", "Sync"],
+  ]);
+});
+
+test("a job that starts with cd is named after the folder", () => {
+  const [job] = parseCrontab("*/5 * * * * cd /home/opc/ibm-scraper && export $(grep -v '^#' .env | xargs) && /usr/bin/node scraper.js\n");
+  assert.deepEqual([job.name, job.label], ["ibm-scraper", "Ibm scraper"]);
 });
 
 test("duplicate names get a suffix", () => {

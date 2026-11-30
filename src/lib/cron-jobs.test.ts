@@ -65,6 +65,19 @@ test("joins the crontab, recorder files and autodeploy", () => {
   assert.equal(jobs[5].run?.startedAt, NOW.toISOString());
 });
 
+test("the autodeploy line in a crontab takes its run from autodeploy's status", () => {
+  const jobs = buildCronJobs({
+    entries: parseCrontab("*/5 * * * * /usr/sbin/runuser -u opc -- /home/opc/bin/aggiesbp-autodeploy.sh\n"),
+    recorders: [],
+    autodeploy: AUTODEPLOY,
+    now: NOW,
+    isAlive: () => true,
+  });
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].source, "autodeploy");
+  assert.equal(jobs[0].run?.startedAt, NOW.toISOString());
+});
+
 test("a running job whose process is gone is interrupted", () => {
   const [job] = buildCronJobs({
     entries: parseCrontab(CRONTAB).slice(0, 1),

@@ -7,15 +7,15 @@ import { canReadVm, fixtureDir, jsonFiles, processAlive, readCapped, vmPath } fr
 import { MAX_STATUS_BYTES, parseAutodeployStatus, type AutodeployStatus } from "@/lib/autodeploy-status";
 import { buildCronJobs, type CronOverview } from "@/lib/cron-jobs";
 import { MAX_RUN_STATUS_BYTES, parseCronRunStatus, type CronRunStatus } from "@/lib/cron-run-status";
-import { MAX_CRONTAB_BYTES, parseCrontab } from "@/lib/crontab";
+import { MAX_CRONTAB_BYTES, parseCrontabs } from "@/lib/crontab";
 
 /**
  * What is running on the VM, for the admin overview (D-052): the site release
  * (the deploy script names each release folder `<sha>-<UTC yyyymmddHHMMSS>`
  * and server.js runs inside it), the systemd services, the autodeploy status
  * file (D-024; the site runs as the same user as the cron job), and every
- * scheduled job: opc's crontab joined with the run recorder's status files
- * (parent tools/cron). Read-only; nothing here can change the server. Off the
+ * scheduled job: opc's crontab and the copy of root's, joined with the run
+ * recorder's status files (parent tools/cron). Read-only; nothing here can change the server. Off the
  * VM all come back null (see ADMIN_FIXTURE_DIR in lib/admin-vm for local checks).
  */
 export const dynamic = "force-dynamic";
@@ -119,13 +119,26 @@ async function recorderStatuses(): Promise<CronRunStatus[]> {
   return statuses.filter((status): status is CronRunStatus => status !== null);
 }
 
+/**
+ * Root's crontab, which holds the VM's jobs. opc cannot read it, so a root
+ * cron job copies it here every 5 minutes (parent docs/manual-setup.md).
+ */
+async function rootCrontabCopy(): Promise<string> {
+  const path = vmPath("root-crontab.txt", "ROOT_CRONTAB_COPY", ".local/state/aggiesbp-cron/root-crontab.txt");
+  return (await readCapped(path, MAX_CRONTAB_BYTES)) ?? "";
+}
+
 async function cronOverview(autodeploy: AutodeployStatus | null): Promise<SiteStatus["cron"]> {
   if (!canReadVm()) return null;
-  const [{ text, error }, recorders] = await Promise.all([crontabText(), recorderStatuses()]);
+  const [{ text, error }, rootText, recorders] = await Promise.all([
+    crontabText(),
+    rootCrontabCopy(),
+    recorderStatuses(),
+  ]);
   return {
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     jobs: buildCronJobs({
-      entries: parseCrontab(text),
+      entries: parseCrontabs([text, rootText]),
       recorders,
       autodeploy,
       now: new Date(),

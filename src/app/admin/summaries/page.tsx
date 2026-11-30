@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { AdminError, panelClass, timestamp } from "@/components/admin/admin-ui";
+import { AdminError, AdminPageHeader, panelClass, timestamp } from "@/components/admin/admin-ui";
 import {
   AdminAuthError,
   createSummaryJob,
@@ -91,24 +91,21 @@ export default function AdminSummaries() {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-text-heading">
-            Summary rebuilds
-          </h1>
-          <p className="mt-1 text-sm text-text-muted">
-            Professors whose summaries need updating after merge changes.
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          disabled={loading || submitting}
-          onClick={() => void load()}
-        >
-          {loading ? "Refreshing…" : "Refresh list"}
-        </Button>
-      </header>
+    <div className="max-w-5xl space-y-4">
+      <AdminPageHeader
+        title="Summary rebuilds"
+        description="Professors whose summaries need updating after new reviews or merge changes."
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={loading || submitting}
+            onClick={() => void load()}
+          >
+            {loading ? "Refreshing…" : "Refresh"}
+          </Button>
+        }
+      />
       <AdminError message={error} />
       <section
         className={`${panelClass} space-y-4`}

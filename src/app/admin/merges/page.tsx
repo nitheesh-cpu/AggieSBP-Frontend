@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "@/components/app-link";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import {
   CompareLegend,
   ConfirmStepButton,
@@ -127,20 +128,12 @@ function MergeReview({
   const n = selected.size;
 
   return (
-    <>
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-5">
-        <div>
-          <h1 className="text-xl font-medium text-text-heading">
-            Duplicate professors
-          </h1>
-          <p className="mt-1 max-w-3xl text-sm text-text-muted">
-            RateMyProfessors entries that look like one person. Merging shows
-            the left entry under the right one; nothing is deleted, and any
-            merge can be undone.
-          </p>
-        </div>
-        <CompareLegend />
-      </header>
+    <div className="space-y-4">
+      <AdminPageHeader
+        title="Duplicate professors"
+        description="RateMyProfessors entries that look like one person. Merging shows the left entry under the right one; nothing is deleted, and any merge can be undone."
+        actions={<CompareLegend />}
+      />
 
       {result && (
         <ResultPanel result={result} onDismiss={() => setResult(null)} />
@@ -257,7 +250,7 @@ function MergeReview({
           </ul>
         </section>
       )}
-    </>
+    </div>
   );
 }
 

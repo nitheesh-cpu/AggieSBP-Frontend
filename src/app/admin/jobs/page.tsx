@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAdmin } from "@/components/admin/admin-shell";
 import {
   AdminError,
+  AdminPageHeader,
   panelClass,
   StatusBadge,
   timestamp,
@@ -121,21 +122,16 @@ export default function AdminJobs() {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-text-heading">
-            Run history
-          </h1>
-          <p className="mt-1 text-sm text-text-muted">
-            Summary rebuilds, progress, and results. Refreshes while this page
-            is visible.
-          </p>
-        </div>
-        <Button variant="outline" disabled={busy} onClick={() => void load()}>
-          {busy ? "Refreshing…" : "Refresh history"}
-        </Button>
-      </header>
+    <div className="space-y-4">
+      <AdminPageHeader
+        title="Run history"
+        description="Summary rebuilds, progress, and results. Refreshes while this page is visible."
+        actions={
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => void load()}>
+            {busy ? "Refreshing…" : "Refresh"}
+          </Button>
+        }
+      />
       <AdminError message={error} />
       {updatedAt && (
         <p className="text-xs text-text-muted">

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { AdminError } from "@/components/admin/admin-ui";
+import { AdminError, AdminPageHeader } from "@/components/admin/admin-ui";
 import { Button } from "@/components/ui/button";
 import {
   ChartContainer,
@@ -171,7 +171,10 @@ export default function AdminSeatAlerts() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold text-text-heading">Seat Alerts</h1>
+      <AdminPageHeader
+        title="Seat alerts"
+        description="Seat-opening notifications the section watcher has sent."
+      />
       <section
         className="min-w-0 space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5"
         aria-labelledby="seat-history-heading"

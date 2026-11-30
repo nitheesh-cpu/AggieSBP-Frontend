@@ -18,7 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { timestamp } from "@/components/admin/admin-ui";
+import { AdminPageHeader, timestamp } from "@/components/admin/admin-ui";
 import {
   CompareLegend,
   CourseChip,
@@ -253,31 +253,23 @@ function InstructorLinkReview({
   const shownTo = offset + instructors.length;
 
   return (
-    <>
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-5">
-        <div>
-          <h1 className="text-xl font-medium text-text-heading">
-            Instructor ↔ RateMyProfessors links
-          </h1>
-          <p className="mt-1 max-w-3xl text-sm text-text-muted">
-            Registrar instructors matched to RMP profiles on an assumption (a
-            middle initial used as the first name, swapped names, a near-miss
-            spelling). Check the subjects and courses before linking: couples
-            often teach the same subject. Linking selected profiles rejects the
-            other pending candidates and refreshes the instructor&apos;s course pages.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <CompareLegend />
-          <AiBulkRejection
-            onSignOut={onSignOut}
-            onApplied={() => {
-              setOffset(0);
-              setReloadToken((token) => token + 1);
-            }}
-          />
-        </div>
-      </header>
+    <div className="space-y-4">
+      <AdminPageHeader
+        title="Instructor links"
+        description="Registrar instructors matched to RateMyProfessors profiles on an assumption (a middle initial used as the first name, swapped names, a near-miss spelling). Check the subjects and courses before linking: couples often teach the same subject. Linking selected profiles rejects the other pending candidates and refreshes the instructor's course pages."
+        actions={
+          <>
+            <CompareLegend />
+            <AiBulkRejection
+              onSignOut={onSignOut}
+              onApplied={() => {
+                setOffset(0);
+                setReloadToken((token) => token + 1);
+              }}
+            />
+          </>
+        }
+      />
 
       {missingTable && (
         <div
@@ -448,7 +440,7 @@ function InstructorLinkReview({
           </nav>
         </>
       )}
-    </>
+    </div>
   );
 }
 

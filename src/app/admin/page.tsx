@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { CronJobsPanel } from "@/components/admin/overview/cron-jobs-panel";
 import { DataPanel } from "@/components/admin/overview/data-panel";
 import { DeploysPanel } from "@/components/admin/overview/deploys-panel";
@@ -105,31 +106,34 @@ export default function AdminOverview() {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-text-heading">Operations</h1>
-        <div className="flex items-center gap-3">
-          {loadedAt && (
-            <span className="text-xs text-text-muted">
-              Updated <RelativeTime value={new Date(loadedAt).toISOString()} now={now} />
-            </span>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onClick={() => {
-              void load();
-              refreshCounts();
-            }}
-          >
-            <RefreshCw
-              aria-hidden="true"
-              className={busy ? "animate-spin motion-reduce:animate-none" : ""}
-            />
-            {busy ? "Refreshing…" : "Refresh"}
-          </Button>
-        </div>
-      </header>
+      <AdminPageHeader
+        title="Operations"
+        description="Health, deploys and scheduled jobs on the VM. Refreshes every 30 seconds while this page is visible."
+        actions={
+          <>
+            {loadedAt && (
+              <span className="text-xs text-text-muted">
+                Updated <RelativeTime value={new Date(loadedAt).toISOString()} now={now} />
+              </span>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => {
+                void load();
+                refreshCounts();
+              }}
+            >
+              <RefreshCw
+                aria-hidden="true"
+                className={busy ? "animate-spin motion-reduce:animate-none" : ""}
+              />
+              {busy ? "Refreshing…" : "Refresh"}
+            </Button>
+          </>
+        }
+      />
 
       <StatusStrip
         health={health}

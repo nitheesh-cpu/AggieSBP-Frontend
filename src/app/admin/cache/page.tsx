@@ -5,7 +5,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { AdminError, panelClass } from "@/components/admin/admin-ui";
+import { AdminError, AdminPageHeader, panelClass } from "@/components/admin/admin-ui";
 import {
   AdminAuthError,
   clearCache,
@@ -65,16 +65,11 @@ export default function AdminCachePage() {
   const hasTarget = professorIds.length + courseCodes.length > 0;
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-text-heading">Cache</h1>
-        <p className="mt-1 text-sm text-text-muted">
-          Clear cached API responses and the site&apos;s cached pages on
-          Cloudflare so visitors see fresh data, for example after a merge or a
-          summary rebuild. Merges and instructor links already do this for the
-          pages they change.
-        </p>
-      </header>
+    <div className="max-w-3xl space-y-4">
+      <AdminPageHeader
+        title="Cache"
+        description="Clear cached API responses and the site's cached pages on Cloudflare so visitors see fresh data, for example after a merge or a summary rebuild. Merges and instructor links already do this for the pages they change."
+      />
 
       <AdminError message={error} />
       {result && (

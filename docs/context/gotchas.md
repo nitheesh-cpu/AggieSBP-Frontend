@@ -278,6 +278,7 @@ Event names: `AnalyticsEvents` in `src/lib/analytics.ts`. The "why" for each eve
 ### G-047: Admin nav tabs are `relative`, and cron times are computed on the server
 **Looks like:** the `relative` on each admin nav link does nothing, and the job list could compute next runs in the browser.
 **Actually:**
+- **One frame:** every admin tab uses the same container, padding and `AdminPageHeader`. The old shell switched between a wide and a narrow container per page, so the header and nav jumped on every tab switch (2026-11-29). Pages that read better narrow (Cache, Summaries) cap their own content with `max-w-*`, never `mx-auto`, so the left edge stays put. `html:has([data-admin-shell])` reserves the scrollbar gutter for the same reason.
 - **Nav tabs:** the count badges have `sr-only` text, which is `position: absolute`. Without a positioned ancestor inside the scrolling nav, it escaped the nav's `overflow-x-auto` and made the whole page scroll sideways at 375px (found 2026-11-29).
 - **Cron times:** schedules are in the VM's time zone, so next and previous runs are computed in the site-status route on the VM, and the browser only formats the ISO times.
 - **Root's crontab:** the VM's jobs are in root's crontab, and `crontab -l` as opc returns nothing ("no crontab for opc" is not an error). The route therefore also reads `root-crontab.txt`, which a root cron job copies every 5 minutes. Without that copy the job list falls back to the recorder files and Cronitor.

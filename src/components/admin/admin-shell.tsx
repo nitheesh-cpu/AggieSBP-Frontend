@@ -20,9 +20,6 @@ import {
   getProfessorMerges,
 } from "@/lib/admin-api";
 
-/** Pages that use the whole screen width; the rest keep a reading width. */
-const WIDE_PAGES = new Set(["/admin", "/admin/merges", "/admin/instructors"]);
-
 /** What waits for a person, shown on the nav tabs and the Overview. Undefined while loading or unavailable. */
 export interface AdminCounts {
   merges?: number;
@@ -99,6 +96,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [access, setAccess] = useState<Access>({ state: "checking" });
   const signOut = useCallback(() => setAccess({ state: "expired" }), []);
   const [counts, setCounts] = useState<AdminCounts>({});
+  const navRef = useRef<HTMLElement>(null);
+  // On a phone the tabs scroll sideways; keep the current one in view (again
+  // once the count badges arrive, since they widen the tabs before it).
+  useEffect(() => {
+    navRef.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [pathname, access.state, counts]);
   const countsInFlight = useRef(false);
   const refreshCounts = useCallback(() => {
     if (countsInFlight.current) return;
@@ -152,23 +157,47 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <p className="p-8 text-sm text-text-muted">Checking admin access…</p>
     );
 
-  const wide = access.state === "ok" && WIDE_PAGES.has(pathname);
+  // One frame for every tab: the header and nav must not move when switching
+  // tabs. Pages that read better narrow limit their own content instead.
+  const nav = (
+    <nav
+      ref={navRef}
+      aria-label="Admin"
+      className="-mx-1 flex w-full gap-1 overflow-x-auto px-1 [scrollbar-width:none] lg:w-auto lg:min-w-0 lg:flex-1"
+    >
+      {NAV.map(([href, label, count]) => {
+        const current = pathname === href;
+        const n = count?.(counts);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={current ? "page" : undefined}
+            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm whitespace-nowrap transition-colors hover:bg-raised focus-visible:outline-2 focus-visible:outline-ring ${current ? "bg-primary text-primary-foreground hover:bg-primary/90" : "text-text-body"}`}
+          >
+            {label}
+            {n !== undefined && n > 0 && (
+              <span
+                className={`rounded-full px-1.5 font-mono text-xs leading-5 ${current ? "bg-primary-foreground/20" : "bg-raised text-text-heading"}`}
+              >
+                <span className="sr-only">, </span>
+                {n.toLocaleString()}
+                <span className="sr-only"> to review</span>
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
   return (
     <main
-      className={
-        wide
-          ? "min-h-dvh px-4 py-5 sm:px-6 lg:px-8"
-          : "min-h-dvh px-4 py-8 sm:px-6"
-      }
+      data-admin-shell=""
+      className="min-h-dvh px-4 py-5 sm:px-6 lg:px-8"
       style={{ background: "var(--app-bg-gradient)" }}
     >
-      <div
-        className={
-          wide
-            ? "mx-auto max-w-[112rem] space-y-5"
-            : "mx-auto max-w-6xl space-y-6"
-        }
-      >
+      <div className="mx-auto max-w-[112rem] space-y-5">
         {access.state === "ok" ? (
           <AdminContext.Provider value={{ signOut, counts, refreshCounts }}>
             <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-border pb-3 lg:flex-nowrap">
@@ -185,34 +214,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   Sign out
                 </a>
               </Button>
-              <nav
-                aria-label="Admin"
-                className="-mx-1 flex w-full gap-1 overflow-x-auto px-1 [scrollbar-width:none] lg:w-auto lg:min-w-0 lg:flex-1"
-              >
-                {NAV.map(([href, label, count]) => {
-                  const current = pathname === href;
-                  const n = count?.(counts);
-                  return (
-                    <Link
-                      key={href}
-                      href={href}
-                      aria-current={current ? "page" : undefined}
-                      className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm whitespace-nowrap transition-colors hover:bg-raised focus-visible:outline-2 focus-visible:outline-ring ${current ? "bg-primary text-primary-foreground hover:bg-primary/90" : "text-text-body"}`}
-                    >
-                      {label}
-                      {n !== undefined && n > 0 && (
-                        <span
-                          className={`rounded-full px-1.5 font-mono text-xs leading-5 ${current ? "bg-primary-foreground/20" : "bg-raised text-text-heading"}`}
-                        >
-                          <span className="sr-only">, </span>
-                          {n.toLocaleString()}
-                          <span className="sr-only"> to review</span>
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </nav>
+              {nav}
             </header>
             {children}
           </AdminContext.Provider>

@@ -233,6 +233,11 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Admin tabs differ in height; keep the scrollbar's space so the frame does not shift sideways between them. */
+  html:has([data-admin-shell]) {
+    scrollbar-gutter: stable;
+  }
+
   body {
     margin: 0;
     position: relative;

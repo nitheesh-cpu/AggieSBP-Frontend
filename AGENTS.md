@@ -4,7 +4,7 @@
 
 The website for AggieSB+ (Aggie Schedule Builder Plus), an unofficial companion to Texas A&M's Aggie Schedule Builder: grades, professor ratings, compare, seat alerts, Fit My Schedule, and the Schedule Builder (`/planner`).
 It is Next.js 16 (App Router) with React 19, Tailwind 4, shadcn/Radix, SuperTokens auth and Umami analytics. It is self-hosted at `aggiesbp.com` on the backend VM behind Cloudflare (D-050); the old Vercel address redirects there. A push to `main` deploys once CI passes: every 5 minutes the VM's autodeploy job runs `~/bin/deploy-aggiesbp-web.sh` (it builds, switches release, purges Cloudflare; `rollback` undoes), and the admin overview's Server panel shows what it did (parent D-024, `tools/deploy/README.md`). So push only what is ready to go live. Steps and layout: the parent repo's `docs/self-host-plan.md`.
-It is the `frontend/` submodule of the parent `AggieSBP` repo (branch `master`). It talks to `backend/` (FastAPI, branch `develop`) over HTTP, and to `extension/` (Chrome/Firefox, branch `main`) only through links and URL hand-offs (`/planner#howdy=…`, `/discover/fit?importSchedule=…`).
+It is the `frontend/` submodule of the parent `AggieSBP` repo (branch `master`). It talks to `backend/` (FastAPI, branch `main`) over HTTP, and to `extension/` (Chrome/Firefox, branch `main`) only through links and URL hand-offs (`/planner#howdy=…`, `/discover/fit?importSchedule=…`).
 Next 16 differs from older Next.js versions. When unsure about an API, read `node_modules/next/dist/docs/`.
 
 ## Run, test and build

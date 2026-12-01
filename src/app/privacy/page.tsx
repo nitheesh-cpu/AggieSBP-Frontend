@@ -252,7 +252,7 @@ export default function PrivacyPage() {
                   <li>ext-installed and ext-updated: browser (chrome or firefox) and, for updates, the previous version number.</li>
                   <li>ext-page-enhanced and ext-panel-open: the kind of page (sections, current schedule, scheduler, curriculum, planner, evaluate, other).</li>
                   <li>ext-professor-action: whether you opened details, RateMyProfessors, or an expanded summary.</li>
-                  <li>ext-seat-alert-add: whether the watch was added by a scan or manually.</li>
+                  <li>ext-seat-alert-add: whether the watch was added by a scan, from a button in the page&apos;s table, or manually.</li>
                   <li>ext-howdy-import: counts of courses imported (total, completed, in progress, planned) and of terms. Counts only.</li>
                   <li>ext-fit-import: the number of busy time blocks imported.</li>
                   <li>ext-popup-open: the popup was opened.</li>

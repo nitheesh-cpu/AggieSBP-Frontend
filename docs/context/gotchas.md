@@ -285,3 +285,8 @@ Event names: `AnalyticsEvents` in `src/lib/analytics.ts`. The "why" for each eve
 - **Crontab fallback:** `crontab -l` is a setuid binary. If the website's systemd unit ever gets `NoNewPrivileges`, the route reads the snapshot `~/.local/state/aggiesbp-cron/crontab.txt` instead.
 
 **Where:** `src/components/admin/admin-shell.tsx`, `src/app/api/admin/site-status/route.ts`, `src/lib/cron-schedule.ts`.
+
+### G-048: Professor search misses count the instructor fallback
+**Looks like:** the professors page could report `search` and `search-miss` from `professors.length` alone, like the other search boxes.
+**Actually:** when no review profile matches, the page looks the name up with `/instructors/search` and shows "Teaching recently, no reviews yet". Counting only profiles logged a miss for names the fallback found ("justin bullock", "jianxiong li" in the 2026-11-30 Umami review), which read like a UI bug. Search tracking now waits for the fallback's answer and adds its matches to `results`, and `empty-state` fires only when "No professors found" is on screen. Misses before 2026-12-01 include these names; `instructor-fallback` events show how many were found.
+**Where:** `src/app/professors/page.tsx`, `src/components/professors/instructor-matches.tsx`.

@@ -107,20 +107,29 @@ export default function ProfessorsPage() {
     };
   }, [searchTerm, departmentFilter, minRating, currentPage, itemsPerPage]);
 
-  // The API has no total, so this is a lower bound when there's a next page.
-  useSearchTracking(
-    "professors",
-    searchInput,
-    (currentPage - 1) * itemsPerPage + professors.length,
-    loading || searchInput.trim() !== searchTerm || !!error,
-  );
-
-  useEmptyStateTracking("professors", !loading && !error && professors.length === 0);
-
   // With a department or rating filter on, an empty result may just be the
   // filter, so instructors are only looked up for a plain name search.
   const instructorLookup =
     searchTerm.length >= 2 && !departmentFilter && minRating == null && currentPage === 1;
+  const noProfiles = !loading && !error && professors.length === 0;
+  // Instructors found by the fallback count as results, so a name it finds
+  // is not reported as a search miss (G-048). Wait for its answer first.
+  const instructorPending = noProfiles && instructorLookup && instructorCount === null;
+  const instructorResults = noProfiles && instructorLookup ? (instructorCount ?? 0) : 0;
+
+  // The API has no total, so this is a lower bound when there's a next page.
+  useSearchTracking(
+    "professors",
+    searchInput,
+    (currentPage - 1) * itemsPerPage + professors.length + instructorResults,
+    loading || searchInput.trim() !== searchTerm || !!error || instructorPending,
+  );
+
+  // Only when "No professors found" is actually shown.
+  useEmptyStateTracking(
+    "professors",
+    noProfiles && !(instructorLookup && instructorCount !== 0),
+  );
 
   const goToPage = (page: number) => {
     setCurrentPage(Math.max(1, page));

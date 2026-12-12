@@ -1,8 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { parseRevalidateBody } from "./validate";
 import { purgeCloudflare, purgePrefixes, type PurgeResult } from "@/lib/cdn-purge";
+import { indexNowUrls, submitIndexNow } from "@/lib/indexnow";
 import { SITE_URL } from "@/lib/site-url";
 
 // Called by the backend after data changes (merges, instructor links, admin
@@ -60,5 +61,13 @@ export async function POST(request: Request) {
 
   for (const path of parsed.request.paths) revalidatePath(path);
   const cdn = await purgeCdn({ paths: parsed.request.paths });
+  // After the purge, so Bing's recrawl gets the new page, and after the
+  // response, so it never eats into the backend's 10 s timeout. Only changed
+  // pages are sent; an "all" clear is a cache reset, not new content (D-057).
+  const urls = indexNowUrls(parsed.request.paths, SITE_URL);
+  after(async () => {
+    const indexnow = await submitIndexNow(urls, SITE_URL);
+    if (indexnow === "failed") console.error("[revalidate] IndexNow submission failed");
+  });
   return NextResponse.json({ revalidated: parsed.request.paths.length, cdn });
 }

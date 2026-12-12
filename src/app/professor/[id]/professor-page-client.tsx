@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import Link from "@/components/app-link";
 import { professorNamesMatch } from "@/lib/name-matching";
+import { toSectionsCourseId } from "@/lib/course-code";
 import { track } from "@/lib/analytics";
 import {
   RatingTrend,
@@ -545,37 +546,34 @@ export default function ProfessorPageClient({
         // For each course, check if professor is teaching it in the selected term
         const termCourseSet = new Set<string>();
 
-        // Fetch sections for each course and check if professor is teaching
-        const sectionPromises =
-          professor.courses
-            ?.filter((c) => c.course_id)
-            .map(async (course) => {
-              try {
-                const courseId = course.course_id.replace(/\s+/g, "");
-                const sections = await getCourseSectionsForTerm(
-                  selectedTerm,
-                  courseId,
-                );
+        // Fetch sections for each course and check if professor is teaching.
+        // RMP course names like "CALCULUS" are not codes; the sections API
+        // answers them with a 400, so skip them (G-049).
+        const courseIds = new Set(
+          (professor.courses ?? [])
+            .map((c) => toSectionsCourseId(c.course_id))
+            .filter((id): id is string => id !== null),
+        );
+        const sectionPromises = [...courseIds].map(async (courseId) => {
+          try {
+            const sections = await getCourseSectionsForTerm(
+              selectedTerm,
+              courseId,
+            );
 
-                // Check if any section has this professor as an instructor
-                const hasProfessor = sections.some((section) =>
-                  section.instructors?.some((instructor) =>
-                    professorNamesMatch(instructor.name, professor.name),
-                  ),
-                );
+            // Check if any section has this professor as an instructor
+            const hasProfessor = sections.some((section) =>
+              section.instructors?.some((instructor) =>
+                professorNamesMatch(instructor.name, professor.name),
+              ),
+            );
 
-                if (hasProfessor) {
-                  return courseId.toUpperCase();
-                }
-                return null;
-              } catch (err) {
-                console.error(
-                  `Failed to load sections for ${course.course_id}:`,
-                  err,
-                );
-                return null;
-              }
-            }) || [];
+            return hasProfessor ? courseId : null;
+          } catch (err) {
+            console.error(`Failed to load sections for ${courseId}:`, err);
+            return null;
+          }
+        });
 
         const results = await Promise.all(sectionPromises);
         results.forEach((courseId) => {

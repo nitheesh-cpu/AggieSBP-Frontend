@@ -290,3 +290,13 @@ Event names: `AnalyticsEvents` in `src/lib/analytics.ts`. The "why" for each eve
 **Looks like:** the professors page could report `search` and `search-miss` from `professors.length` alone, like the other search boxes.
 **Actually:** when no review profile matches, the page looks the name up with `/instructors/search` and shows "Teaching recently, no reviews yet". Counting only profiles logged a miss for names the fallback found ("justin bullock", "jianxiong li" in the 2026-11-30 Umami review), which read like a UI bug. Search tracking now waits for the fallback's answer and adds its matches to `results`, and `empty-state` fires only when "No professors found" is on screen. Misses before 2026-12-01 include these names; `instructor-fallback` events show how many were found.
 **Where:** `src/app/professors/page.tsx`, `src/components/professors/instructor-matches.tsx`.
+
+### G-049: Professor course lists hold RateMyProfessors text, not only codes
+**Looks like:** `professor.courses[].course_id` is a course code, so the professor page can pass each one to `/sections/:term/course/:id`.
+**Actually:** part of the list comes from RMP, where students type the course by hand ("CALCULUS", "M152", "MAH151"). The sections API answers "CALCULUS" with a 400, which showed up as `api-error`s in the 2026-12-10 Umami review. The term filter now looks up only real codes (`toSectionsCourseId`: four letters, three digits, optional letter) and asks once per code. The rest still show when no term is picked; with a term picked they never matched anyway.
+**Where:** `src/lib/course-code.ts`, `src/app/professor/[id]/professor-page-client.tsx`.
+
+### G-050: "Stop watching" treats a 404 as removed
+**Looks like:** `untrackSection` swallows a 404, which hides a failed delete.
+**Actually:** the backend deletes by user and section and answers 404 only when there is no such watch, so the user already has what they asked for (another tab, the extension or the expired-term purge removed it first). Before 2026-12-12 the page kept the row and showed an error, and the button had no pending state, so one user sent 38 DELETEs in 25 s (2026-12-10 Umami review). Now a 404 removes the row and the button is disabled while its request runs. The 404 is still reported as an `api-error`, so reviews can see whether stale rows keep appearing; the cause of those 404s was not confirmed.
+**Where:** `src/lib/api.ts` (`untrackSection`), `src/app/profile/alerts/page.tsx`; the extension's alerts panel does the same.

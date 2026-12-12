@@ -53,6 +53,11 @@ function MyAlertsContent() {
   const [tracked, setTracked] = useState<TrackedSection[]>([]);
   const [trackedLoading, setTrackedLoading] = useState(true);
   const [trackedError, setTrackedError] = useState<string | null>(null);
+  // Watches being removed right now: their button is disabled, so repeated
+  // clicks can't send a burst of DELETEs (G-050).
+  const [removingIds, setRemovingIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const [devicesOpen, setDevicesOpen] = useState(true);
   const [devices, setDevices] = useState<PushSubscriptionDevice[]>([]);
   const [devicesLoading, setDevicesLoading] = useState(true);
@@ -773,12 +778,16 @@ function MyAlertsContent() {
                                   size="sm"
                                   variant="outline"
                                   className="border-border text-text-body"
+                                  disabled={removingIds.has(item.id)}
                                   onClick={async () => {
+                                    if (removingIds.has(item.id)) return;
+                                    setRemovingIds((prev) => new Set(prev).add(item.id));
                                     try {
                                       await untrackSection(item.section_id);
                                       setTracked((prev) =>
                                         prev.filter((t) => t.id !== item.id),
                                       );
+                                      setTrackedError(null);
                                     } catch (e) {
                                       console.error("Failed to unwatch section", e);
                                       setTrackedError(
@@ -786,10 +795,16 @@ function MyAlertsContent() {
                                           ? e.message
                                           : "Failed to stop watching section",
                                       );
+                                    } finally {
+                                      setRemovingIds((prev) => {
+                                        const next = new Set(prev);
+                                        next.delete(item.id);
+                                        return next;
+                                      });
                                     }
                                   }}
                                 >
-                                  Stop watching
+                                  {removingIds.has(item.id) ? "Removing" : "Stop watching"}
                                 </Button>
                               </div>
                             );

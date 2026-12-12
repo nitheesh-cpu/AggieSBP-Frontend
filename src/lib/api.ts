@@ -1072,12 +1072,16 @@ export async function trackSection(
 
 export async function untrackSection(sectionId: string): Promise<void> {
   const response = await trackedFetch(
-    `${API_BASE_URL}/users/tracking/${sectionId}`,
+    `${API_BASE_URL}/users/tracking/${encodeURIComponent(sectionId)}`,
     {
       method: "DELETE",
       headers: await authHeaders({ "Content-Type": "application/json" }),
     },
   );
+  // The backend answers 404 when the watch is already gone (removed in
+  // another tab, in the extension, or by the expired-term purge). That is
+  // the state the user asked for, so it counts as removed (G-050).
+  if (response.status === 404) return;
   return handleResponse<void>(response);
 }
 

@@ -65,6 +65,11 @@ export const metadata: Metadata = {
     title: "AggieSB+",
     statusBarStyle: "black-translucent",
   },
+  // Bing Webmaster Tools ownership check; must stay after verification
+  // (ChatGPT search and Copilot use Bing's index, D-056). Public value.
+  verification: {
+    other: { "msvalidate.01": "C3C20CBC7E576DE7D2380A8B5A01E4BD" },
+  },
 };
 
 export default function RootLayout({

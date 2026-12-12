@@ -701,6 +701,11 @@ export default function ProfessorPageClient({
                             );
                           })}
                         </div>
+                        {(professor.total_reviews ?? 0) > 0 && (
+                          <p className="mt-2 text-xs text-text-muted">
+                            Ratings and reviews from RateMyProfessors.
+                          </p>
+                        )}
                       </div>
                     </div>
 

@@ -207,6 +207,44 @@ export default function AboutPage() {
               </div>
             </AnimatedSection>
 
+            {/* Who runs it and data sources */}
+            {/* Plain section, not AnimatedSection: it can sit above the fold (D-007). */}
+            <section className="mb-16">
+              <div className="max-w-3xl mx-auto">
+                <h2 className="text-text-heading mb-4 text-2xl font-medium leading-tight">
+                  Who runs AggieSB+ and where the data comes from
+                </h2>
+                <p className="text-text-body mb-4">
+                  AggieSB+ is a free, unofficial companion to Texas A&amp;M&apos;s
+                  Aggie Schedule Builder, built by a student. It is not
+                  affiliated with Texas A&amp;M University or RateMyProfessors.
+                </p>
+                <ul className="list-disc pl-5 space-y-2 text-text-body mb-4">
+                  <li>
+                    Grade distributions: public Texas A&amp;M grade data (via
+                    anex.us).
+                  </li>
+                  <li>Professor ratings and reviews: RateMyProfessors.</li>
+                  <li>
+                    Courses and sections: the public Texas A&amp;M catalog and
+                    class schedule.
+                  </li>
+                  <li>
+                    Review summaries on professor pages are AI-generated from
+                    those reviews.
+                  </li>
+                  <li>Missing data is shown as missing, never estimated.</li>
+                </ul>
+                <p className="text-text-body">
+                  See the{" "}
+                  <Link href="/privacy" className="underline underline-offset-2">
+                    privacy
+                  </Link>{" "}
+                  page for what is collected.
+                </p>
+              </div>
+            </section>
+
             {/* How It Works */}
             <AnimatedSection delay={0.06} className="mb-16">
               <h2 className="text-text-heading text-center mb-8 text-2xl font-medium leading-tight">

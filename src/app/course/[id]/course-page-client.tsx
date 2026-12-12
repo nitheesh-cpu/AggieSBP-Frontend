@@ -939,6 +939,11 @@ export default function CoursePageClient({
                     );
                   })}
                 </div>
+                {courseData.avgGPA >= 0 && (
+                  <p className="mt-3 text-xs text-text-muted">
+                    Grades: public Texas A&amp;M grade data via anex.us.
+                  </p>
+                )}
               </Card>
             </div>
 

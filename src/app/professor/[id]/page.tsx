@@ -7,7 +7,10 @@ import {
   getTermsServer,
   isApiNotFound,
 } from "@/lib/server-api";
+import { jsonLdString, professorJsonLd } from "@/lib/answer-content";
+import { SITE_URL } from "@/lib/site-url";
 import {
+  isEmptyProfessor,
   professorCanonicalPath,
   professorDescription,
   professorTitle,
@@ -45,6 +48,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical },
     openGraph: { title, description, url: canonical, type: "profile" },
+    // No reviews and no courses: nothing here worth indexing (D-058). Google
+    // may still follow the links.
+    ...(isEmptyProfessor(professor) ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -57,14 +63,20 @@ export default async function ProfessorPage({ params }: Props) {
   ]);
 
   return (
-    <ProfessorPageClient
-      initialProfessor={professor}
-      initialTerms={terms}
-      officialDepartments={
-        officialCodes
-          ? (professor.departments ?? []).filter((d) => d && officialCodes.has(d))
-          : null
-      }
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(professorJsonLd(professor, SITE_URL)) }}
+      />
+      <ProfessorPageClient
+        initialProfessor={professor}
+        initialTerms={terms}
+        officialDepartments={
+          officialCodes
+            ? (professor.departments ?? []).filter((d) => d && officialCodes.has(d))
+            : null
+        }
+      />
+    </>
   );
 }

@@ -348,6 +348,8 @@ export interface SitemapEntry {
   lastModified: Date;
   /** Professors only: lets the sitemap skip /reviews pages that have no reviews. */
   totalReviews?: number;
+  /** Professors only: number of courses taught; null when the API did not send the field (old backend). */
+  coursesTaught?: number | null;
 }
 
 // Helper function to handle API errors
@@ -755,6 +757,7 @@ export async function getAllProfessorIds(): Promise<SitemapEntry[]> {
       id: prof.id,
       lastModified: new Date(), // Use current date as fallback
       totalReviews: prof.total_reviews ?? 0,
+      coursesTaught: prof.courses_taught?.length ?? null,
     }));
   } catch (error) {
     console.error("Error fetching professor IDs for sitemap:", error);

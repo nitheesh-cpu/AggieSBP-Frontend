@@ -1,7 +1,19 @@
+import type { Metadata } from "next";
 import Link from "@/components/app-link";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { AnalyticsOptOut } from "@/components/analytics-opt-out";
+
+const TITLE = "Terms of Use | AggieSB+";
+const DESCRIPTION =
+  "Terms for the AggieSB+ website and extension: an unofficial tool not affiliated with Texas A&M, data provided as is, and how to opt out of analytics.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/terms" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/terms", type: "website" },
+};
 
 export default function TermsPage() {
   return (

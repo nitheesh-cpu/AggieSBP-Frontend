@@ -68,7 +68,7 @@ export function courseTitle(
         ` – Avg GPA ${gpa} & Professors${suffix}`,
         ` – Avg GPA ${gpa}${suffix}`,
       ]
-    : [` – Grades, Professors & Reviews${suffix}`, ` – Grades & Professors${suffix}`];
+    : [" | Texas A&M Course"];
 
   if (!name) return `${code}${tails[0]}`;
   for (const tail of tails) {
@@ -132,7 +132,20 @@ export function courseDescription(
       ? `${label}: average GPA ${course.avgGPA.toFixed(2)}${
           course.gpaScope === "recent" ? " (last 4 semesters)" : ""
         }.`
-      : `${label}.`;
+      : `${label}. No grade data yet.`;
+
+  const hasGpa = typeof course.avgGPA === "number" && course.avgGPA >= 0;
+  if (!hasGpa) {
+    return fitSentences(
+      [
+        lead,
+        professors.length > 0
+          ? `See its ${plural(professors.length, "professor")} and what students say.`
+          : "See the course description and this term's sections.",
+      ],
+      MAX_DESCRIPTION,
+    );
+  }
 
   const compare =
     professors.length > 0 && reviewCount > 0
@@ -240,12 +253,21 @@ export function professorReviewsDescription(professor: ProfessorDetail): string 
   const courses = mainCourses(professor);
   return fitSentences(
     [
-      reviews > 0
-        ? `Read all ${plural(reviews, "student review")} of ${name} at Texas A&M.`
-        : `Student reviews of ${name} at Texas A&M.`,
+      reviews === 1
+        ? `Read the one student review of ${name} at Texas A&M.`
+        : reviews > 0
+          ? `Read all ${plural(reviews, "student review")} of ${name} at Texas A&M.`
+          : `Student reviews of ${name} at Texas A&M.`,
       `Ratings, difficulty, grades received and comments${courses.length > 0 ? ` for ${joinList(courses)}` : ""}.`,
-      "Filter by course or rating.",
+      reviews >= 5 ? "Filter by course or rating." : "",
     ],
     MAX_DESCRIPTION,
   );
+}
+
+/** True when a professor page has nothing to show: no reviews and no courses. Such pages are noindex. */
+export function isEmptyProfessor(
+  p: Pick<ProfessorDetail, "total_reviews" | "courses">,
+): boolean {
+  return (p.total_reviews ?? 0) === 0 && (p.courses ?? []).length === 0;
 }

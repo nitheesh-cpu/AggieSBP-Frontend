@@ -5,8 +5,11 @@ import assert from "node:assert/strict";
 import type { CourseDetail } from "./api.ts";
 import {
   courseJsonLd,
+  departmentBreadcrumbJsonLd,
   faqJsonLd,
   jsonLdString,
+  professorJsonLd,
+  siteGraphJsonLd,
   SEAT_ALERT_FAQ,
   topRatedProfessors,
 } from "./answer-content.ts";
@@ -88,4 +91,44 @@ test("faqJsonLd maps every question and answer", () => {
 
 test("jsonLdString cannot close a script tag", () => {
   assert.equal(jsonLdString({ a: "</script>" }).includes("</"), false);
+});
+
+const SITE = "https://aggiesbp.com";
+
+test("siteGraphJsonLd links WebSite and Organization by @id and has no ratings", () => {
+  const ld = siteGraphJsonLd(SITE) as { "@graph": Record<string, unknown>[] };
+  const [site, org] = ld["@graph"];
+  assert.equal(site["@type"], "WebSite");
+  assert.equal(site["@id"], `${SITE}/#website`);
+  assert.deepEqual(site.publisher, { "@id": `${SITE}/#organization` });
+  assert.equal(org["@type"], "Organization");
+  assert.equal(org["@id"], `${SITE}/#organization`);
+  assert.equal((org.sameAs as string[]).length, 2);
+  const text = JSON.stringify(ld);
+  assert.doesNotMatch(text, /aggregateRating|ratingValue|review/i);
+});
+
+test("professorJsonLd has a profile and breadcrumbs, no rating data", () => {
+  const prof = { id: "VGVhY2hlci0yODQ3MjM=", name: "  Doug Klein ", departments: ["PHYS"] };
+  const [profile, crumbs] = professorJsonLd(prof, SITE) as Record<string, any>[];
+  const url = `${SITE}/professor/VGVhY2hlci0yODQ3MjM=`;
+  assert.equal(profile["@type"], "ProfilePage");
+  assert.equal(profile.url, url);
+  assert.equal(profile.mainEntity.name, "Doug Klein");
+  assert.deepEqual(profile.isPartOf, { "@id": `${SITE}/#website` });
+  const text = JSON.stringify([profile, crumbs]);
+  assert.doesNotMatch(text, /aggregateRating|"review"|ratingValue|jobTitle|department/i);
+  assert.deepEqual(
+    crumbs.itemListElement.map((i: any) => [i.position, i.name, i.item]),
+    [[1, "AggieSB+", SITE], [2, "Professors", `${SITE}/professors`], [3, "Doug Klein", url]],
+  );
+});
+
+test("departmentBreadcrumbJsonLd has three positions", () => {
+  const ld = departmentBreadcrumbJsonLd("math", "Mathematics", SITE) as Record<string, any>;
+  assert.equal(ld["@type"], "BreadcrumbList");
+  assert.deepEqual(
+    ld.itemListElement.map((i: any) => [i.position, i.name, i.item]),
+    [[1, "AggieSB+", SITE], [2, "Departments", `${SITE}/departments`], [3, "Mathematics", `${SITE}/departments/MATH`]],
+  );
 });

@@ -17,6 +17,8 @@ import {
   publishedDepartments,
   topProfessors,
 } from "@/lib/department-pages";
+import { departmentBreadcrumbJsonLd, jsonLdString } from "@/lib/answer-content";
+import { SITE_URL } from "@/lib/site-url";
 import {
   courseCanonicalPath,
   departmentCanonicalPath,
@@ -74,6 +76,12 @@ export default async function DepartmentPage({ params }: Props) {
 
   return (
     <div className="min-h-dvh bg-canvas">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdString(departmentBreadcrumbJsonLd(dept.code, name, SITE_URL)),
+        }}
+      />
       <Navigation />
       <PageBanner
         title={`${dept.code} courses at Texas A&M`}

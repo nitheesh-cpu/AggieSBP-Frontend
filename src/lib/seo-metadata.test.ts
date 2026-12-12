@@ -7,10 +7,12 @@ import {
   courseCanonicalPath,
   courseDescription,
   courseTitle,
+  isEmptyProfessor,
   formatCourseCode,
   mainCourses,
   professorCanonicalPath,
   professorDescription,
+  professorReviewsDescription,
   professorReviewsTitle,
   professorTitle,
 } from "./seo-metadata.ts";
@@ -52,11 +54,11 @@ test("courseTitle matches the search shape and falls back", () => {
   const noGpa = { code: "MATH 152", name: "Engineering Mathematics II" };
   assert.equal(
     courseTitle(noGpa),
-    "MATH 152: Engineering Mathematics II – Grades, Professors & Reviews | Texas A&M",
+    "MATH 152: Engineering Mathematics II | Texas A&M Course",
   );
   assert.equal(
     courseTitle({ code: "MATH 152", name: "" }),
-    "MATH 152 – Grades, Professors & Reviews | Texas A&M",
+    "MATH 152 | Texas A&M Course",
   );
   const long = courseTitle({
     code: "ECEN 489",
@@ -64,7 +66,7 @@ test("courseTitle matches the search shape and falls back", () => {
   });
   assert.ok(long.length <= 80, long);
   assert.ok(long.startsWith("ECEN 489: Special Topics"), long);
-  assert.ok(long.endsWith("– Grades & Professors | Texas A&M"), long);
+  assert.ok(long.endsWith(" | Texas A&M Course"), long);
 });
 
 test("courseTitle puts the average GPA in, shrinking the tail before the name", () => {
@@ -145,4 +147,46 @@ test("professor without reviews gets no rating claims", () => {
   const none = { ...professor, overall_rating: null, total_reviews: 0, would_take_again_percent: null };
   const d = professorDescription(none);
   assert.doesNotMatch(d, /rated|would take again/);
+});
+
+test("courseDescription without a GPA says so and points at professors or sections", () => {
+  const withProfs = courseDescription({ ...course, avgGPA: null } as unknown as CourseDetail);
+  assert.equal(
+    withProfs,
+    "MATH 152 (Engineering Mathematics II) at Texas A&M. No grade data yet. See its 2 professors and what students say.",
+  );
+  const none = courseDescription({ ...course, avgGPA: undefined, professors: [] } as unknown as CourseDetail);
+  assert.equal(
+    none,
+    "MATH 152 (Engineering Mathematics II) at Texas A&M. No grade data yet. See the course description and this term's sections.",
+  );
+  assert.doesNotMatch(withProfs, /Compare grades/);
+});
+
+test("courseTitle with a GPA is unchanged", () => {
+  assert.equal(
+    courseTitle(course),
+    "MATH 152: Engineering Mathematics II – Avg GPA 2.70 & Professors | Texas A&M",
+  );
+});
+
+test("professorReviewsDescription adapts to the review count", () => {
+  const p = (n: number) => ({ ...professor, total_reviews: n }) as ProfessorDetail;
+  const one = professorReviewsDescription(p(1));
+  assert.match(one, /^Read the one student review of Doug Klein at Texas A&M\./);
+  assert.doesNotMatch(one, /Filter by/);
+  const three = professorReviewsDescription(p(3));
+  assert.match(three, /^Read all 3 student reviews of Doug Klein/);
+  assert.doesNotMatch(three, /Filter by/);
+  const ten = professorReviewsDescription({ ...p(10), courses: [] } as ProfessorDetail);
+  assert.match(ten, /^Read all 10 student reviews/);
+  assert.match(ten, /Filter by course or rating\./);
+});
+
+test("isEmptyProfessor needs no reviews and no courses", () => {
+  assert.equal(isEmptyProfessor({ total_reviews: 0, courses: [] }), true);
+  assert.equal(isEmptyProfessor({ total_reviews: null as unknown as number, courses: undefined as unknown as [] }), true);
+  assert.equal(isEmptyProfessor({ total_reviews: 2, courses: [] }), false);
+  assert.equal(isEmptyProfessor(professor), false);
+  assert.equal(isEmptyProfessor({ total_reviews: 0, courses: professor.courses }), false);
 });

@@ -9,6 +9,7 @@ Backend and extension items live in those repos' `docs/context/open-items.md`. M
 
 ## Bugs and gaps
 
+- **Course pages with no grade data are indexable (owner decision).** 7,035 of 10,604 courses have no GPA; 4,220 of those also have no sections this term (public API, 2026-12-12). D-058 noindexed only empty professor profiles. Options: noindex + drop from the sitemap when there is no GPA and no sections, or keep them for "<course code> tamu" searches. Check Search Console clicks on such URLs before deciding. (SEO audit 2026-12-12)
 - **CI may fail `npm test` on Node 20** [unverified]. `.github/workflows/ci.yml` uses Node 20, but `npm test` runs `.ts` files with Node's native type stripping and a glob, which need a newer Node. Locally it passes on Node 24 (104 tests). Check the latest CI run before changing the version. (code check 2026-11-20)
 - **`npm run lint` is broken.** Migrate to an ESLint flat config and bump `eslint-config-next` (15.3.3). There is known lint debt: 6 unused imports in `discover/fit/page.tsx`, and unused imports plus `any` in the course page. See G-001. (M7/M10 2026-11-10)
 - **`has_plan` session tag goes stale.** `AnalyticsSessionTags` calls `umami.identify` once per page load, so an import in the middle of a visit leaves `has_plan:false`. The suggested fix is to identify again after an import. (M8 2026-11-10, still one identify call)

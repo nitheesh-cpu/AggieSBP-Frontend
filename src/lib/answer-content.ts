@@ -7,8 +7,13 @@
  * Pure functions with relative imports so seo-metadata-style unit tests run
  * under `node --test` (answer-content.test.ts).
  */
-import type { CourseDetail } from "./api.ts";
-import { courseCanonicalPath, formatCourseCode } from "./seo-metadata.ts";
+import type { CourseDetail, ProfessorDetail } from "./api.ts";
+import {
+  courseCanonicalPath,
+  departmentCanonicalPath,
+  formatCourseCode,
+  professorCanonicalPath,
+} from "./seo-metadata.ts";
 
 export interface Faq {
   question: string;
@@ -171,4 +176,88 @@ export function courseJsonLd(
   };
 
   return [courseLd, breadcrumbs];
+}
+
+// Store listings; same URLs as src/components/home/home-shared.ts (not imported:
+// lib files stay free of component imports so node --test can load them).
+const CHROME_WEB_STORE_URL =
+  "https://chromewebstore.google.com/detail/aggiesb+-registration-ass/glckdcnecomhlmlegmjdceblibmaljpm";
+const FIREFOX_ADDONS_URL =
+  "https://addons.mozilla.org/en-US/firefox/addon/aggie-schedule-builder-plus/";
+
+/** WebSite and Organization graph for the home page. No ratings. */
+export function siteGraphJsonLd(siteUrl: string): object {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: "Aggie Schedule Builder Plus",
+        alternateName: ["AggieSB+", "AggieSB Plus", "Aggie SB+"],
+        url: siteUrl,
+        publisher: { "@id": `${siteUrl}/#organization` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        name: "Aggie Schedule Builder Plus",
+        alternateName: ["AggieSB+", "AggieSB Plus"],
+        url: siteUrl,
+        description:
+          "An unofficial, student-built companion to Texas A&M's Aggie Schedule Builder with grade distributions, professor ratings, seat alerts and a schedule planner.",
+        sameAs: [CHROME_WEB_STORE_URL, FIREFOX_ADDONS_URL],
+      },
+    ],
+  };
+}
+
+/**
+ * ProfilePage and BreadcrumbList for a professor page. Deliberately no rating,
+ * review, jobTitle or department fields: ratings come from another site.
+ */
+export function professorJsonLd(
+  professor: Pick<ProfessorDetail, "id" | "name" | "departments">,
+  siteUrl: string,
+): object[] {
+  const name = (professor.name ?? "").trim();
+  const url = `${siteUrl}${professorCanonicalPath(professor)}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      url,
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      mainEntity: {
+        "@type": "Person",
+        name,
+        worksFor: {
+          "@type": "CollegeOrUniversity",
+          name: "Texas A&M University",
+          sameAs: "https://www.tamu.edu",
+        },
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "AggieSB+", item: siteUrl },
+        { "@type": "ListItem", position: 2, name: "Professors", item: `${siteUrl}/professors` },
+        { "@type": "ListItem", position: 3, name, item: url },
+      ],
+    },
+  ];
+}
+
+export function departmentBreadcrumbJsonLd(code: string, label: string, siteUrl: string): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "AggieSB+", item: siteUrl },
+      { "@type": "ListItem", position: 2, name: "Departments", item: `${siteUrl}/departments` },
+      { "@type": "ListItem", position: 3, name: label, item: `${siteUrl}${departmentCanonicalPath(code)}` },
+    ],
+  };
 }

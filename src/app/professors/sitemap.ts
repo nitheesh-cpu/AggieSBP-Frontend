@@ -27,11 +27,17 @@ export default async function sitemap(props: {
     // Generate sitemap entries for this batch - both professor pages and review pages.
     // No lastModified: the API has no real per-professor update date, and a fake
     // "now" on every URL teaches Google to ignore lastmod.
-    const professorPages: MetadataRoute.Sitemap = paginatedProfessors.map((professor) => ({
-      url: `${SITE_URL}/professor/${professor.id}`,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    }))
+    // Leave out profiles with no reviews and no courses: those pages are thin
+    // and noindex (D-058), and the sitemap should list only indexable URLs.
+    // Strict === 0: a null/undefined coursesTaught (old backend without the
+    // field) keeps the URL.
+    const professorPages: MetadataRoute.Sitemap = paginatedProfessors
+      .filter((professor) => !(professor.totalReviews === 0 && professor.coursesTaught === 0))
+      .map((professor) => ({
+        url: `${SITE_URL}/professor/${professor.id}`,
+        changeFrequency: 'weekly',
+        priority: 0.8,
+      }))
 
     // Only professors with reviews: an empty reviews page is thin and noindex
     // (see professor/[id]/reviews/page.tsx), and the sitemap should list only

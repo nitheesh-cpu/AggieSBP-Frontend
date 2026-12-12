@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HomePageMotion } from "@/components/home/home-page";
 import { SITE_URL } from "@/lib/site-url";
+import { jsonLdString, siteGraphJsonLd } from "@/lib/answer-content";
 
 // Many visitors arrive searching for TAMU's official Aggie Schedule Builder,
 // so say what this site adds and that it's an unofficial companion. Other
@@ -23,25 +24,15 @@ export const metadata: Metadata = {
   },
 };
 
-// Tells Google the site's name and its short forms ("AggieSB+"), so brand
-// searches and the name shown above the result match what people type.
-const WEBSITE_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Aggie Schedule Builder Plus",
-  alternateName: ["AggieSB+", "AggieSB Plus", "Aggie SB+"],
-  url: SITE_URL,
-};
-
+// Tells Google the site's name and its short forms ("AggieSB+"), and links the
+// site to its extension store listings, so brand searches and the name shown
+// above the result match what people type.
 export default function HomePage() {
   return (
     <>
       <script
         type="application/ld+json"
-        // "<" escaped so the JSON can never close the script tag.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(WEBSITE_JSON_LD).replace(/</g, "\\u003c"),
-        }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(siteGraphJsonLd(SITE_URL)) }}
       />
       <HomePageMotion />
     </>

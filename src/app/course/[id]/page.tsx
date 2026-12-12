@@ -13,6 +13,8 @@ import {
   courseTitle,
 } from "@/lib/seo-metadata";
 import { pickDefaultTerm } from "@/lib/terms";
+import { courseJsonLd, jsonLdString } from "@/lib/answer-content";
+import { SITE_URL } from "@/lib/site-url";
 
 // Rendered per request, never written to the ISR cache (Vercel bills ISR
 // writes and the free tier ran out). Vercel's CDN caches the HTML instead,
@@ -52,11 +54,17 @@ export default async function CoursePage({ params }: Props) {
   const [course, terms] = await Promise.all([loadCourse(id), getTermsServer()]);
 
   return (
-    <CoursePageClient
-      id={decodeRouteId(id)}
-      initialCourse={course}
-      initialTerms={terms}
-      initialSelectedTerm={terms ? pickDefaultTerm(terms) : ""}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(courseJsonLd(course, SITE_URL)) }}
+      />
+      <CoursePageClient
+        id={decodeRouteId(id)}
+        initialCourse={course}
+        initialTerms={terms}
+        initialSelectedTerm={terms ? pickDefaultTerm(terms) : ""}
+      />
+    </>
   );
 }

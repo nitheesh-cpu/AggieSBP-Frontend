@@ -20,6 +20,7 @@ import { Footer } from "@/components/footer";
 import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
+import { SEAT_ALERT_FAQ } from "@/lib/answer-content";
 
 const CHROME_EXTENSION_URL =
   "https://chromewebstore.google.com/detail/aggie-schedule-builder-pl/glckdcnecomhlmlegmjdceblibmaljpm";
@@ -256,6 +257,26 @@ export default function SeatAlertsPage() {
                 );
               })}
             </ol>
+          </div>
+        </section>
+
+        {/* Same text as the FAQPage JSON-LD in layout.tsx and /llms.txt (D-056) */}
+        <section aria-labelledby="seat-alert-questions" className="px-4 pt-20 sm:px-6">
+          <div className="mx-auto max-w-6xl">
+            <h2
+              id="seat-alert-questions"
+              className="text-[28px] font-medium leading-9 text-text-heading sm:text-[32px] sm:leading-10"
+            >
+              Seat alert questions
+            </h2>
+            <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
+              {SEAT_ALERT_FAQ.map((faq) => (
+                <div key={faq.question}>
+                  <dt className="text-base font-medium text-text-heading">{faq.question}</dt>
+                  <dd className="mt-2 text-sm leading-6 text-text-body">{faq.answer}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 

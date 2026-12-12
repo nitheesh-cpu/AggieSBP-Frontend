@@ -57,12 +57,58 @@ import { ComparisonWidget } from "@/components/comparison-widget";
 import { ProfessorComparisonWidget } from "@/components/professor-comparison-widget";
 import { professorNamesMatch } from "@/lib/name-matching";
 import { track } from "@/lib/analytics";
+import { topRatedProfessors } from "@/lib/answer-content";
+import { professorCanonicalPath } from "@/lib/seo-metadata";
 import { useTrackInView } from "@/lib/analytics-hooks";
 import {
   ReviewStatsRow,
   SummaryTips,
   SummaryTldr,
 } from "@/components/summary-insights";
+
+/**
+ * One server-rendered line that answers what people ask about a course ("best
+ * professor for MATH 151", "seat alert for CSCE 121") in plain text, for
+ * readers, search snippets and AI answers (D-056). Ratings are from this
+ * course's reviews only.
+ */
+function CourseAnswerLine({ course }: { course: CourseDetail }) {
+  const top = topRatedProfessors(course);
+  return (
+    <p className="mb-4 max-w-4xl text-sm leading-6 text-text-body">
+      {top.length > 0 && (
+        <>
+          Highest rated by students in {course.code}:{" "}
+          {top.map((p, i) => (
+            <React.Fragment key={p.id ?? p.name}>
+              {i > 0 && (i === top.length - 1 ? (top.length > 2 ? ", and " : " and ") : ", ")}
+              {p.id ? (
+                <Link
+                  href={professorCanonicalPath({ id: p.id })}
+                  className="text-text-heading underline decoration-border-strong underline-offset-4 hover:decoration-current"
+                >
+                  {p.name}
+                </Link>
+              ) : (
+                p.name
+              )}{" "}
+              ({p.rating.toFixed(1)}/5, {p.reviews} reviews)
+            </React.Fragment>
+          ))}
+          .{" "}
+        </>
+      )}
+      Section full?{" "}
+      <Link
+        href="/alerts"
+        className="text-text-heading underline decoration-border-strong underline-offset-4 hover:decoration-current"
+      >
+        Get a seat alert
+      </Link>{" "}
+      and AggieSB+ notifies you when a seat opens.
+    </p>
+  );
+}
 
 interface CoursePageClientProps {
   /** Course id from the URL, used for the term-specific requests. */
@@ -764,6 +810,8 @@ export default function CoursePageClient({
                         className="mb-4 max-w-4xl"
                       />
                     )}
+
+                    <CourseAnswerLine course={courseData} />
                   </div>
 
                   {/* Add to Comparison Button */}

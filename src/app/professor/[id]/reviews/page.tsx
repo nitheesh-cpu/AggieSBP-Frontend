@@ -11,6 +11,7 @@ import {
   professorReviewsDescription,
   professorReviewsTitle,
 } from "@/lib/seo-metadata";
+import { DEFAULT_OG_IMAGES } from "@/lib/og-image";
 
 // Rendered per request, never written to the ISR cache (Vercel bills ISR
 // writes and the free tier ran out). Vercel's CDN caches the HTML instead,
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical },
-    openGraph: { title, description, url: canonical, type: "website" },
+    openGraph: { title, description, url: canonical, type: "website", images: DEFAULT_OG_IMAGES },
     // No reviews means nothing here that the profile page doesn't already
     // show; keep it out of the index but let Google follow its links.
     ...((professor.total_reviews ?? 0) > 0 ? {} : { robots: { index: false, follow: true } }),

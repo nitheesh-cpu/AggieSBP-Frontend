@@ -53,6 +53,8 @@ Backend and extension items live in those repos' `docs/context/open-items.md`. M
 - **Full subject-name searches** ("accounting 327") returned 0 results in a review. `classifyQuery` now classifies them, but the backend fix is unconfirmed. "Did you mean professor X?" for name searches typed into `/courses` was proposed, not built (`/professors` has the instructor fallback). [unverified] (M9/M10)
 - **Vercel bot traffic:** check Observability → Bot Name after `dc26bcc`. Decide on unknown bots, and on a firewall rule if `meta-externalagent` ignores robots.txt. (M8 2026-11-16) 2026-11-24: meta-externalagent gone; Amazonbot and meta-webindexer added to robots (D-028 update). Recheck Bot Name around 2026-11-26.
 
+- **Course page mobile speed:** the 2026-12-12 audit's lab run on production showed about 2,490 ms TBT on mobile `/course/CSCE110`, but a local `next start` measures about 300 ms (score 94, median of 3). Lazy-loading the compare widgets and deferring the first term fetch made no measurable difference and were reverted. Most main-thread time is the shared React/Next chunk and hydrating about 1,500 DOM nodes. Next steps: re-measure on production with PageSpeed Insights, check Umami and Cloudflare script timing, and try a modern browserslist (Lighthouse flags about 150 KB of unused JS and legacy polyfills). (2026-12-12)
+
 ## Deferred ideas
 
 - **Custom domain** to get off `*.vercel.app` (campus filters flag it). If adopted: `NEXT_PUBLIC_SITE_URL`, the `site-url.ts` fallback, `PRODUCTION_HOSTNAME` in `public/sw.js`, Search Console, backend CORS, `SITE_REVALIDATE_URL`, extension links (D-027, G-042). (M3 2026-11-09)

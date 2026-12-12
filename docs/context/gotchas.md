@@ -71,7 +71,7 @@ Design and product decisions are in `decisions.md` (`D-NNN`).
 ### G-012: Radix Select never gets `""`
 **Looks like:** `value={termCode || undefined}` and sentinels like `"__ucc_campus_any__"` are noise.
 **Actually:** A controlled Radix Select with `value=""` and no matching item breaks (the Fit term dropdown would not open until another dropdown had opened). Radix also cannot have an item with an empty-string value, so "Any campus" uses a sentinel.
-**Where:** `src/app/discover/fit/page.tsx` (`FIT_CAMPUS_SELECT_ANY`), `src/app/discover/ucc/page.tsx` (`CAMPUS_SELECT_ANY`)
+**Where:** `src/app/discover/fit/page.tsx` (`FIT_CAMPUS_SELECT_ANY`), `src/app/discover/ucc/ucc-page-client.tsx` (`CAMPUS_SELECT_ANY`; was `page.tsx` before D-063)
 
 ### G-013: `Boolean(a || b) && (...)`
 **Looks like:** A redundant `Boolean()`.
@@ -205,7 +205,7 @@ Design and product decisions are in `decisions.md` (`D-NNN`).
 ### G-035: The UCC page parses filter options defensively
 **Looks like:** `Array.isArray(data?.campuses) ? data.campuses : []` is paranoid.
 **Actually:** The production API without the new route answered `[]`, which crashed the page on `filterOptions.campuses.length`. This also covers future deploy skew (G-007).
-**Where:** `src/app/discover/ucc/page.tsx`
+**Where:** `src/app/discover/ucc/ucc-page-client.tsx` (was `page.tsx` before D-063)
 
 ### G-036: Department names carry a "CODE - " prefix; RMP labels are free text
 **Looks like:** Repeated `name.replace(/^[A-Z]{3,4}\s*-\s*/, "")`.

@@ -15,6 +15,7 @@ import {
   professorDescription,
   professorTitle,
 } from "@/lib/seo-metadata";
+import { DEFAULT_OG_IMAGES } from "@/lib/og-image";
 
 // Rendered per request, never written to the ISR cache (Vercel bills ISR
 // writes and the free tier ran out). Vercel's CDN caches the HTML instead,
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical },
-    openGraph: { title, description, url: canonical, type: "profile" },
+    openGraph: { title, description, url: canonical, type: "profile", images: DEFAULT_OG_IMAGES },
     // No reviews and no courses: nothing here worth indexing (D-058). Google
     // may still follow the links.
     ...(isEmptyProfessor(professor) ? { robots: { index: false, follow: true } } : {}),

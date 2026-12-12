@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HomePageMotion } from "@/components/home/home-page";
 import { SITE_URL } from "@/lib/site-url";
 import { jsonLdString, siteGraphJsonLd } from "@/lib/answer-content";
+import { DEFAULT_OG_IMAGES } from "@/lib/og-image";
 
 // Many visitors arrive searching for TAMU's official Aggie Schedule Builder,
 // so say what this site adds and that it's an unofficial companion. Other
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Aggie Schedule Builder Plus",
     type: "website",
+    images: DEFAULT_OG_IMAGES,
   },
 };
 

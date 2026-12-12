@@ -27,6 +27,7 @@ import {
   type ProfessorReviews,
   type Term,
 } from "@/lib/api";
+import type { UccCategory, UccFilterOptions } from "@/app/discover/ucc/types";
 
 const REQUEST_TIMEOUT_MS = 10_000;
 const NOT_FOUND_STATUSES = new Set([400, 404, 410, 422]);
@@ -136,6 +137,77 @@ export const getTermsServer = cache(async (): Promise<Term[] | null> => {
     return null;
   }
 });
+
+/** One memoized loader per key (here: term code), each with the shared 6 hour TTL. */
+function memoTtlByKey<T>(load: (key: string) => Promise<T>, ttlMs: number) {
+  const loaders = new Map<string, () => Promise<T>>();
+  return (key: string): Promise<T> => {
+    let loader = loaders.get(key);
+    if (!loader) {
+      loader = memoTtl(() => load(key), ttlMs);
+      loaders.set(key, loader);
+    }
+    return loader();
+  };
+}
+
+function isUccCategoryList(data: unknown): data is UccCategory[] {
+  return (
+    Array.isArray(data) &&
+    data.every(
+      (c) =>
+        c &&
+        typeof c === "object" &&
+        typeof (c as UccCategory).category === "string" &&
+        Array.isArray((c as UccCategory).courses),
+    )
+  );
+}
+
+// The page opens with the "open seats" filter on (D-032), so that is the
+// response worth keeping. Shape is checked because an old backend or a cached
+// error body can answer with something else (G-035); a bad shape throws, and
+// failures are not kept.
+const loadUccDefault = memoTtlByKey(async (termCode: string) => {
+  const data = await apiGet<unknown>(
+    `/discover/${encodeURIComponent(termCode)}/ucc?seats=open`,
+  );
+  if (!isUccCategoryList(data)) {
+    throw new ApiUnavailableError(`/discover/${termCode}/ucc`, 0);
+  }
+  return data;
+}, SHARED_LIST_TTL_MS);
+
+const loadUccFilterOptions = memoTtlByKey(async (termCode: string) => {
+  const data = await apiGet<Partial<UccFilterOptions> | null>(
+    `/discover/${encodeURIComponent(termCode)}/ucc-filter-options`,
+  );
+  if (!data || !Array.isArray(data.campuses) || !Array.isArray(data.sectionTypes)) {
+    throw new ApiUnavailableError(`/discover/${termCode}/ucc-filter-options`, 0);
+  }
+  return { campuses: data.campuses, sectionTypes: data.sectionTypes };
+}, SHARED_LIST_TTL_MS);
+
+/** The core-curriculum list for a term with the default filters, or null on any failure (the client then fetches it). */
+export const getUccDefaultServer = cache(
+  async (termCode: string): Promise<UccCategory[] | null> => {
+    try {
+      return await loadUccDefault(termCode);
+    } catch {
+      return null;
+    }
+  },
+);
+
+export const getUccFilterOptionsServer = cache(
+  async (termCode: string): Promise<UccFilterOptions | null> => {
+    try {
+      return await loadUccFilterOptions(termCode);
+    } catch {
+      return null;
+    }
+  },
+);
 
 /** All departments, including ones without data; callers filter with publishedDepartments(). */
 export const getDepartmentsServer = cache((): Promise<Department[]> => loadDepartments());

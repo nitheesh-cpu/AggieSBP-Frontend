@@ -6,6 +6,7 @@ import { PageBanner } from "@/components/page-banner";
 import { getDepartmentsServer } from "@/lib/server-api";
 import { departmentName, publishedDepartments } from "@/lib/department-pages";
 import { departmentCanonicalPath } from "@/lib/seo-metadata";
+import { DEFAULT_OG_IMAGES } from "@/lib/og-image";
 
 // Plain, server-rendered links to every department page. The interactive
 // /departments and /courses pages load their lists in the browser, so Google
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/browse" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/browse", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/browse", type: "website", images: DEFAULT_OG_IMAGES },
 };
 
 export default async function BrowsePage() {

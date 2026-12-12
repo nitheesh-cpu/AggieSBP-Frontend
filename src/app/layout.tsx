@@ -57,6 +57,8 @@ export const metadata: Metadata = {
   description:
     "Unofficial companion to Texas A&M's Aggie Schedule Builder. Grade distributions, professor ratings and reviews, and seat alerts for full classes.",
   manifest: "/manifest.json",
+  // The image itself comes from the file-based opengraph-image.tsx.
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: "/favicon.ico",
   },

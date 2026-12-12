@@ -3,6 +3,7 @@ import Link from "@/components/app-link";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { AnalyticsOptOut } from "@/components/analytics-opt-out";
+import { DEFAULT_OG_IMAGES } from "@/lib/og-image";
 
 const TITLE = "Terms of Use | AggieSB+";
 const DESCRIPTION =
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/terms" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/terms", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/terms", type: "website", images: DEFAULT_OG_IMAGES },
 };
 
 export default function TermsPage() {

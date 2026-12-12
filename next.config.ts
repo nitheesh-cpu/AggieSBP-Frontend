@@ -54,7 +54,7 @@ const nextConfig: NextConfig = {
       // Cloudflare also needs a Cache Rule that makes these paths eligible
       // and bypasses requests with an `rsc` header (D-050).
       // After a data fix, purge the CDN cache in Vercel or Cloudflare.
-      ...["/:section(course|professor|departments)/:path+", "/browse"].map((source) => ({
+      ...["/:section(course|professor|departments)/:path+", "/browse", "/discover/ucc"].map((source) => ({
         source,
         headers: [
           { key: "Vercel-CDN-Cache-Control", value: CDN_CACHE },

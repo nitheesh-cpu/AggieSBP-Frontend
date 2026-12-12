@@ -15,6 +15,7 @@ import {
 import { pickDefaultTerm } from "@/lib/terms";
 import { courseJsonLd, jsonLdString } from "@/lib/answer-content";
 import { SITE_URL } from "@/lib/site-url";
+import { DEFAULT_OG_IMAGES } from "@/lib/og-image";
 
 // Rendered per request, never written to the ISR cache (Vercel bills ISR
 // writes and the free tier ran out). Vercel's CDN caches the HTML instead,
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical },
-    openGraph: { title, description, url: canonical, type: "website" },
+    openGraph: { title, description, url: canonical, type: "website", images: DEFAULT_OG_IMAGES },
   };
 }
 

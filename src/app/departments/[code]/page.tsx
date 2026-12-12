@@ -13,6 +13,7 @@ import {
 } from "@/lib/server-api";
 import {
   compareCourseCodes,
+  departmentIntroParts,
   departmentName,
   publishedDepartments,
   topProfessors,
@@ -27,6 +28,7 @@ import {
   formatCourseCode,
   professorCanonicalPath,
 } from "@/lib/seo-metadata";
+import { DEFAULT_OG_IMAGES } from "@/lib/og-image";
 
 // Rendered per request and cached by the CDN, like course and professor pages (D-044).
 export const dynamic = "force-dynamic";
@@ -52,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical },
-    openGraph: { title, description, url: canonical, type: "website" },
+    openGraph: { title, description, url: canonical, type: "website", images: DEFAULT_OG_IMAGES },
   };
 }
 
@@ -73,6 +75,7 @@ export default async function DepartmentPage({ params }: Props) {
   ]);
   const sortedCourses = [...courses].sort((a, b) => compareCourseCodes(a.code, b.code));
   const name = departmentName(dept);
+  const intro = departmentIntroParts(dept, sortedCourses, professors);
 
   return (
     <div className="min-h-dvh bg-canvas">
@@ -89,6 +92,36 @@ export default async function DepartmentPage({ params }: Props) {
       />
 
       <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6">
+        {intro.length > 0 && (
+          <p className="max-w-3xl text-text-body">
+            {intro.map((sentence, i) => (
+              <span key={i}>
+                {i > 0 && " "}
+                {sentence.map((part, j) =>
+                  typeof part === "string" ? (
+                    part
+                  ) : part.kind === "course" ? (
+                    <Link
+                      key={j}
+                      href={courseCanonicalPath(part.course)}
+                      className="text-accent underline underline-offset-2"
+                    >
+                      {formatCourseCode(part.course.code)}
+                    </Link>
+                  ) : (
+                    <Link
+                      key={j}
+                      href={professorCanonicalPath(part.professor)}
+                      className="text-accent underline underline-offset-2"
+                    >
+                      {part.professor.name}
+                    </Link>
+                  ),
+                )}
+              </span>
+            ))}
+          </p>
+        )}
         <section aria-labelledby="dept-courses">
           <h2 id="dept-courses" className="text-xl font-medium text-text-heading">
             {sortedCourses.length.toLocaleString("en-US")}{" "}

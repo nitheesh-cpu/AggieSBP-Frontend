@@ -64,31 +64,40 @@ test("courseTitle matches the search shape and falls back", () => {
     code: "ECEN 489",
     name: "Special Topics in Advanced Machine Learning Systems for Embedded Hardware",
   });
-  assert.ok(long.length <= 80, long);
+  assert.ok(long.length <= 70, long);
   assert.ok(long.startsWith("ECEN 489: Special Topics"), long);
-  assert.ok(long.endsWith(" | Texas A&M Course"), long);
+  assert.ok(long.endsWith(" | Texas A&M"), long);
 });
 
 test("courseTitle puts the average GPA in, shrinking the tail before the name", () => {
   assert.equal(
     courseTitle(course),
-    "MATH 152: Engineering Mathematics II – Avg GPA 2.70 & Professors | Texas A&M",
+    "MATH 152: Engineering Mathematics II – Avg GPA 2.70 | Texas A&M",
   );
+  // Too long with the suffix: the suffix goes, the GPA stays (70-char limit).
   assert.equal(
     courseTitle({ code: "MSEN 325", name: "Properties of Functional Materials", avgGPA: 2.92 }),
-    "MSEN 325: Properties of Functional Materials – Avg GPA 2.92 | Texas A&M",
+    "MSEN 325: Properties of Functional Materials – Avg GPA 2.92",
+  );
+  assert.equal(
+    courseTitle({ code: "CSCE 121", name: "Introduction to Program Design and Concepts", avgGPA: 2.95 }),
+    "CSCE 121: Introduction to Program Design and Concepts – Avg GPA 2.95",
   );
   assert.equal(
     courseTitle({ code: "CSCE 120", name: "Program Design", avgGPA: 3.1 }),
-    "CSCE 120: Program Design – Avg GPA 3.10, Professors & Reviews | Texas A&M",
+    "CSCE 120: Program Design – Avg GPA 3.10 & Professors | Texas A&M",
+  );
+  assert.equal(
+    courseTitle({ code: "CSCE 12", name: "Design", avgGPA: 3.1 }),
+    "CSCE 12: Design – Avg GPA 3.10, Professors & Reviews | Texas A&M",
   );
   const long = courseTitle({
     code: "ECEN 489",
     name: "Special Topics in Advanced Machine Learning Systems for Embedded Hardware",
     avgGPA: 3.4,
   });
-  assert.ok(long.length <= 80, long);
-  assert.ok(long.endsWith("– Avg GPA 3.40 | Texas A&M"), long);
+  assert.ok(long.length <= 70, long);
+  assert.ok(long.endsWith("… – Avg GPA 3.40"), long);
   assert.doesNotMatch(
     courseTitle({ code: "MATH 152", name: "Engineering Mathematics II", avgGPA: -1 }),
     /GPA/,
@@ -163,10 +172,10 @@ test("courseDescription without a GPA says so and points at professors or sectio
   assert.doesNotMatch(withProfs, /Compare grades/);
 });
 
-test("courseTitle with a GPA is unchanged", () => {
+test("courseTitle with a GPA keeps the GPA", () => {
   assert.equal(
     courseTitle(course),
-    "MATH 152: Engineering Mathematics II – Avg GPA 2.70 & Professors | Texas A&M",
+    "MATH 152: Engineering Mathematics II – Avg GPA 2.70 | Texas A&M",
   );
 });
 

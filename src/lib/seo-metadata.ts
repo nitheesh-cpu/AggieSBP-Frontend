@@ -7,7 +7,8 @@ import type { CourseDetail, Department, ProfessorDetail } from "./api";
 import { departmentName } from "./department-pages.ts";
 
 /** Titles past this get a shorter suffix / truncated course name. */
-const MAX_TITLE = 80;
+// Bing flags course titles over about 70 characters, and Google cuts near 60.
+const MAX_TITLE = 70;
 /** Google shows roughly this much of a description. */
 const MAX_DESCRIPTION = 160;
 
@@ -67,8 +68,10 @@ export function courseTitle(
         ` – Avg GPA ${gpa}, Professors & Reviews${suffix}`,
         ` – Avg GPA ${gpa} & Professors${suffix}`,
         ` – Avg GPA ${gpa}${suffix}`,
+        // Long names drop the suffix before losing the GPA (D-045 update).
+        ` – Avg GPA ${gpa}`,
       ]
-    : [" | Texas A&M Course"];
+    : [" | Texas A&M Course", suffix];
 
   if (!name) return `${code}${tails[0]}`;
   for (const tail of tails) {

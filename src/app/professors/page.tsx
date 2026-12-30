@@ -173,8 +173,8 @@ export default function ProfessorsPage() {
         <Navigation variant="glass" />
 
         <PageBanner
-          title="Professors"
-          subtitle={<>Ratings, review summaries and course history for Texas A&amp;M instructors</>}
+          title="Texas A&M professor ratings and reviews"
+          subtitle="Search by instructor name to find student reviews and historical grades by course."
         >
           <div className="relative">
             <Search strokeWidth={1.5} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted w-[18px] h-[18px]" />
@@ -453,6 +453,19 @@ export default function ProfessorsPage() {
           </div>
         </main>
 
+        <section className="mx-auto max-w-3xl space-y-3 px-4 pb-12 text-text-body sm:px-6" aria-labelledby="professor-review-guide">
+          <h2 id="professor-review-guide" className="text-xl font-semibold text-text-heading">How to check a TAMU professor’s reviews</h2>
+          <p>
+            Search for an instructor and open their profile for student ratings and reviews from
+            RateMyProfessors. Review summaries are AI-generated from those reviews. The grade
+            history on each profile shows how students did in the courses that instructor taught.
+          </p>
+          <p>
+            <Link href="/compare?tab=professors" className="text-accent underline">Compare professors side by side</Link>
+            {" or "}
+            <Link href="/courses" className="text-accent underline">look up a specific course</Link> to see its instructors.
+          </p>
+        </section>
         <Footer />
       </div>
     </MotionConfig>

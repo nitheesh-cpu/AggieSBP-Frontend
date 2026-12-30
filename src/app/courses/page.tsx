@@ -1013,8 +1013,8 @@ function CoursesPageContent() {
         <Navigation variant="glass" />
 
         <PageBanner
-          title="Courses"
-          subtitle={<>Every Texas A&amp;M course with its average GPA, difficulty and professor ratings</>}
+          title="Texas A&M course GPA and grade distributions"
+          subtitle="Search by course code or name to find historical grades, average GPA and professor ratings."
         >
           <div className="relative">
             <Search strokeWidth={1.5} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted w-[18px] h-[18px]" />
@@ -1480,11 +1480,32 @@ function CoursesPageContent() {
               </dl>
             </section>
           )}
+          <CourseGradesGuide />
         </main>
 
         <Footer />
       </div>
     </MotionConfig>
+  );
+}
+
+function CourseGradesGuide() {
+  return (
+    <section className="mx-auto mt-12 max-w-3xl space-y-3 px-4 text-text-body sm:px-6" aria-labelledby="course-grades-guide">
+      <h2 id="course-grades-guide" className="text-xl font-semibold text-text-heading">How to look up historical TAMU course grades</h2>
+      <p>
+        Search by course code or title and open a course to see its historical average GPA and
+        grade breakdown where available. Check the instructor’s grade history for that course
+        when choosing between sections.
+      </p>
+      <p>
+        Try <Link href="/course/MATH151" className="text-accent underline">MATH 151</Link>
+        {" or "}
+        <Link href="/course/HIST226" className="text-accent underline">HIST 226</Link>.
+        Then use <Link href="/compare" className="text-accent underline">Compare</Link> to put courses
+        side by side. AggieSB+ uses public Texas A&amp;M grade data via anex.us.
+      </p>
+    </section>
   );
 }
 
@@ -1502,13 +1523,18 @@ export default function CoursesPage() {
             style={{ background: "var(--app-bg-ambient)" }}
           />
           <Navigation variant="glass" />
-          <main className="pt-24 pb-20">
+          <PageBanner
+            title="Texas A&M course GPA and grade distributions"
+            subtitle="Search by course code or name to find historical grades, average GPA and professor ratings."
+          />
+          <main className="relative z-10 pb-20">
             <div className="max-w-7xl mx-auto px-6">
               <div className="text-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-text-muted" />
                 <div className="text-text-body">Loading courses...</div>
               </div>
             </div>
+            <CourseGradesGuide />
           </main>
           <Footer />
         </div>

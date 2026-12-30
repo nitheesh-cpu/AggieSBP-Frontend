@@ -221,8 +221,10 @@ export default function AboutPage() {
                 </p>
                 <ul className="list-disc pl-5 space-y-2 text-text-body mb-4">
                   <li>
-                    Grade distributions: public Texas A&amp;M grade data (via
-                    anex.us).
+                    Grade distributions come from public Texas A&amp;M grade data via anex.us.
+                    The <a href="https://web-as.tamu.edu/gradereports/" className="text-accent underline">
+                      Texas A&amp;M Registrar grade reports
+                    </a> are the original university reports.
                   </li>
                   <li>Professor ratings and reviews: RateMyProfessors.</li>
                   <li>

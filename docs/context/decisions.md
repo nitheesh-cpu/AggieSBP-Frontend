@@ -425,3 +425,15 @@ Event names and data shapes are in `AnalyticsEvents` in `src/lib/analytics.ts` (
 **If the API fails:** no terms -> the client fetches everything as before; terms but no list -> the client starts in its loading state and fetches the list.
 **Manual step (owner):** add `/discover/ucc` to the Cloudflare "Cache SSR pages" rule; `next.config.ts` already sends the CDN header for it.
 **Where:** `src/app/discover/ucc/page.tsx`, `ucc-page-client.tsx`, `types.ts`, `src/lib/server-api.ts`, `next.config.ts`. **Status:** active.
+
+### D-064: Search guidance lives on the course, professor and comparison tools
+
+**Decision:** The existing tool URLs answer historical GPA, professor review and course comparison searches directly. Course and comparison guides also render in the Suspense fallback so the initial HTML has usable text and links before interactive search loads. The About page links to the Registrar's original grade reports and names the intermediary used by AggieSB+.
+
+**Why:** These tools already have canonical URLs and sitemap entries. Their pages can answer the search and let students act on it at the same URL.
+
+**Where:** `src/app/courses/`, `src/app/professors/page.tsx`, `src/app/compare/page.tsx`, `src/app/about/page.tsx`.
+
+### D-065: Fit requests and planner syllabus links use request data (2026-12-30)
+
+The frontend splits fit-sections course keys into batches of 50 to match the API cap even when Fit My Schedule or the planner checks larger lists. Generated schedules carry their original term code, and results are hidden when the selected term differs. A section CRN can recur across terms, so the original term is required for its SimpleSyllabus link.

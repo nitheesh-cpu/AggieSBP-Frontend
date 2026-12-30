@@ -49,6 +49,7 @@ import {
   UserCircle,
   ScrollText,
   MessageSquareText,
+  ExternalLink,
 } from "lucide-react";
 import Link from "@/components/app-link";
 import { useComparison } from "@/contexts/ComparisonContext";
@@ -56,6 +57,7 @@ import { useProfessorComparison } from "@/contexts/ProfessorComparisonContext";
 import { ComparisonWidget } from "@/components/comparison-widget";
 import { ProfessorComparisonWidget } from "@/components/professor-comparison-widget";
 import { professorNamesMatch } from "@/lib/name-matching";
+import { getSyllabusUrl } from "@/lib/syllabus";
 import { track } from "@/lib/analytics";
 import { topRatedProfessors } from "@/lib/answer-content";
 import { professorCanonicalPath } from "@/lib/seo-metadata";
@@ -1339,7 +1341,7 @@ export default function CoursePageClient({
                         <div className="mt-3 overflow-hidden rounded-xl border border-border">
                           <div
                             aria-hidden
-                            className="hidden md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,10rem)_4rem_8rem] gap-x-4 border-b border-border bg-raised px-4 py-2 text-xs font-medium text-text-muted md:grid"
+                            className="hidden md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,10rem)_8rem_8rem] gap-x-4 border-b border-border bg-raised px-4 py-2 text-xs font-medium text-text-muted md:grid"
                           >
                             <span>Section</span>
                             <span>Meets</span>
@@ -1352,10 +1354,15 @@ export default function CoursePageClient({
                               const meetings = (section.meetings || []).filter(
                                 (m) => m.beginTime && m.endTime,
                               );
+                              const syllabusUrl = getSyllabusUrl({
+                                syllabusUrl: section.syllabusUrl,
+                                crn: section.crn,
+                                termCode: section.termCode || selectedTerm,
+                              });
                               return (
                                 <li
                                   key={section.id}
-                                  className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3 text-sm md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,10rem)_4rem_8rem] md:items-center"
+                                  className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3 text-sm md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,10rem)_8rem_8rem] md:items-center"
                                 >
                                   <span className="font-mono font-medium text-text-heading">
                                     {section.sectionNumber}
@@ -1392,9 +1399,22 @@ export default function CoursePageClient({
                                       <span className="text-text-muted">TBA</span>
                                     )}
                                   </span>
-                                  <span className="col-start-1 font-mono text-xs tabular-nums text-text-muted md:col-start-auto">
-                                    <span className="md:hidden">CRN </span>
-                                    {section.crn}
+                                  <span className="col-start-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs tabular-nums text-text-muted md:col-start-auto md:flex-col md:items-start">
+                                    <span>
+                                      <span className="md:hidden">CRN </span>
+                                      {section.crn}
+                                    </span>
+                                    {syllabusUrl && (
+                                      <a
+                                        href={syllabusUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 font-sans text-xs font-medium text-accent underline decoration-border-strong underline-offset-2 transition-colors hover:text-text-heading hover:decoration-current"
+                                      >
+                                        Syllabus
+                                        <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                                      </a>
+                                    )}
                                   </span>
                                   <span className="col-start-2 row-start-1 flex items-center justify-end gap-2 md:col-start-auto md:row-start-auto">
                                     {section.isOpen ? (

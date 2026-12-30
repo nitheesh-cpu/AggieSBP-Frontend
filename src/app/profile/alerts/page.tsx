@@ -13,9 +13,11 @@ import {
   MonitorSmartphone,
   Smartphone,
   Share2,
+  ExternalLink,
 } from "lucide-react";
 import Link from "@/components/app-link";
 import { Button } from "@/components/ui/button";
+import { getSyllabusUrl } from "@/lib/syllabus";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import {
   savePushSubscription,
@@ -761,6 +763,10 @@ function MyAlertsContent() {
                             const parts = item.section_id.split("-");
                             const crn = parts[1] ?? item.section_id;
                             const sectionNumber = parts[4] ?? "Unknown";
+                            const syllabusUrl = getSyllabusUrl({
+                              crn,
+                              termCode: item.term_code,
+                            });
                             return (
                               <div
                                 key={item.id}
@@ -770,8 +776,21 @@ function MyAlertsContent() {
                                   <span className="font-medium text-heading dark:text-text-heading">
                                     Section {sectionNumber}
                                   </span>
-                                  <span className="text-xs text-body dark:text-text-muted">
-                                    Term {item.term_code} • CRN {crn}
+                                  <span className="flex flex-wrap items-center gap-x-2 text-xs text-body dark:text-text-muted">
+                                    <span>
+                                      Term {item.term_code} • CRN {crn}
+                                    </span>
+                                    {syllabusUrl && (
+                                      <a
+                                        href={syllabusUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 font-medium text-accent underline decoration-border-strong underline-offset-2 transition-colors hover:text-text-heading hover:decoration-current"
+                                      >
+                                        Syllabus
+                                        <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                                      </a>
+                                    )}
                                   </span>
                                 </div>
                                 <Button

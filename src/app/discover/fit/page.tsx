@@ -43,6 +43,7 @@ import { EasinessBadge, EasinessLegend } from "@/components/easiness";
 import { WatchSectionButton } from "@/components/watch-section-button";
 import { EasinessPill } from "@/components/planner/course-state";
 import { lastName } from "@/lib/planner/schedule-data";
+import { getSyllabusUrl } from "@/lib/syllabus";
 import { parseMeetings, formatMeeting } from "@/lib/planner/section-times";
 import {
   ProfessorSummaryPanel,
@@ -60,6 +61,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Filter,
+  ExternalLink,
 } from "lucide-react";
 import Link from "@/components/app-link";
 import { useAcademicRecord } from "@/hooks/use-academic-record";
@@ -1416,6 +1418,10 @@ export default function DiscoverFitPage() {
                               {shown.map((s) => {
                                 const sc = sectionScore(courseRows, s.instructor);
                                 const summaryOpen = openSummaries.has(s.id);
+                                const syllabusUrl = getSyllabusUrl({
+                                  crn: s.crn,
+                                  termCode,
+                                });
                                 return (
                                 <li
                                   key={s.id}
@@ -1435,6 +1441,17 @@ export default function DiscoverFitPage() {
                                   <span className="text-xs text-text-body">
                                     CRN {s.crn}
                                   </span>
+                                  {syllabusUrl && (
+                                    <a
+                                      href={syllabusUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 text-xs font-medium text-accent underline decoration-border-strong underline-offset-2 transition-colors hover:text-text-heading hover:decoration-current"
+                                    >
+                                      Syllabus
+                                      <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                                    </a>
+                                  )}
                                   <span className="flex items-center gap-1.5">
                                     {sc ? (
                                       <>

@@ -8,6 +8,7 @@ import localFont from "next/font/local";
 import { SWRegister } from "@/components/sw-register";
 import { UmamiRecorder } from "@/components/umami-recorder";
 import { AnalyticsSessionTags } from "@/components/analytics-session-tags";
+import { McpPromoToast } from "@/components/mcp-promo-toast";
 import { SITE_URL } from "@/lib/site-url";
 import { UMAMI_BASE } from "@/lib/analytics";
 import { UMAMI_BEFORE_SEND_SCRIPT } from "@/lib/umami-before-send";
@@ -139,6 +140,7 @@ export default function RootLayout({
               <SupertokensProvider>
                 {children}
                 <AnalyticsSessionTags />
+                <McpPromoToast />
               </SupertokensProvider>
             </ProfessorComparisonProvider>
           </ComparisonProvider>

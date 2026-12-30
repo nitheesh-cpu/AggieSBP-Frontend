@@ -908,20 +908,29 @@ export async function getDiscoverFitMatches(
 ): Promise<DiscoverFitCourseMatch[]> {
   const attrs = (filters?.sectionAttributeDescs ?? []).map((a) => a.trim()).filter(Boolean);
   const campus = filters?.sectionCampus?.trim();
-  const response = await trackedFetch(`${API_BASE_URL}/discover/${termCode}/fit-sections`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      course_keys: courseKeys,
-      schedule_blocks: scheduleBlocks,
-      seat_filter: filters?.seatFilter ?? "any",
-      ...(campus ? { campus } : {}),
-      ...(attrs.length > 0 ? { section_attribute_descs: attrs } : {}),
+  const batchSize = 50; // Match the API's fit-sections request limit.
+  const uniqueKeys = [...new Set(courseKeys)];
+  const batches: string[][] = [];
+  for (let i = 0; i < uniqueKeys.length; i += batchSize) {
+    batches.push(uniqueKeys.slice(i, i + batchSize));
+  }
+  const matches = await Promise.all(
+    batches.map(async (keys) => {
+      const response = await trackedFetch(`${API_BASE_URL}/discover/${termCode}/fit-sections`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          course_keys: keys,
+          schedule_blocks: scheduleBlocks,
+          seat_filter: filters?.seatFilter ?? "any",
+          ...(campus ? { campus } : {}),
+          ...(attrs.length > 0 ? { section_attribute_descs: attrs } : {}),
+        }),
+      });
+      return handleResponse<DiscoverFitCourseMatch[]>(response);
     }),
-  });
-  return handleResponse<DiscoverFitCourseMatch[]>(response);
+  );
+  return matches.flat();
 }
 
 export async function postDiscoverFitSectionAttributeOptions(

@@ -147,12 +147,18 @@ function daysUsed(sections: GenSection[]): number {
 
 /** Minutes of idle time between classes, summed over the week. */
 function gapMinutes(sections: GenSection[]): number {
+  // One pass into per-weekday buckets (in input order, so the stable sort
+  // keeps tied start times in the same order as before).
+  const buckets: Meeting[][] = WEEKDAYS.map(() => []);
+  for (const s of sections) {
+    for (const m of s.meetings) {
+      for (let d = 0; d < WEEKDAYS.length; d++) if (m.days.includes(WEEKDAYS[d])) buckets[d].push(m);
+    }
+  }
   let total = 0;
-  for (const day of WEEKDAYS) {
-    const slots = sections
-      .flatMap((s) => s.meetings)
-      .filter((m) => m.days.includes(day))
-      .sort((a, b) => a.start - b.start);
+  for (const slots of buckets) {
+    if (slots.length < 2) continue;
+    slots.sort((a, b) => a.start - b.start);
     for (let i = 1; i < slots.length; i++) total += Math.max(0, slots[i].start - slots[i - 1].end);
   }
   return total;

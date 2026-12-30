@@ -24,6 +24,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
         item: "chrome-extension",
         external: true,
       },
+      { label: "MCP server", href: "/mcp", item: "mcp-server" },
       { label: "API docs", href: "https://api-aggiesbp.nitheeshk.com/docs", item: "api-docs", external: true },
     ],
   },

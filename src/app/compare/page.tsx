@@ -1387,6 +1387,24 @@ function ProfessorComparison() {
 // Page
 // ---------------------------------------------------------------------------
 
+function CompareGuide() {
+  return (
+    <section className="mx-auto mt-12 max-w-3xl space-y-3 text-text-body" aria-labelledby="compare-guide">
+      <h2 id="compare-guide" className="text-xl font-semibold text-text-heading">What can you compare?</h2>
+      <p>
+        Use Courses to compare average GPA, grade breakdowns, prerequisites and instructors.
+        Use Professors to compare student ratings and grade history. If several instructors teach
+        the same class, open the course page to see the data for that course.
+      </p>
+      <p>
+        <Link href="/courses" className="text-accent underline">Look up a course’s historical GPA</Link>
+        {" or "}
+        <Link href="/professors" className="text-accent underline">find reviews for a professor</Link>.
+      </p>
+    </section>
+  );
+}
+
 function ComparePageContent() {
   const searchParams = useSearchParams();
   const tab: CompareTab =
@@ -1424,8 +1442,8 @@ function ComparePageContent() {
       <Navigation variant="glass" />
 
       <PageBanner
-          title="Compare side by side"
-          subtitle={<>{`Pick up to ${MAX_ITEMS} courses or professors. The best value in each row is highlighted.`}</>}
+          title="Compare Texas A&M courses and professors"
+          subtitle={`Compare up to ${MAX_ITEMS} courses or professors side by side using historical grades and student ratings.`}
         />
 
         <main className="pt-10 pb-20 relative z-10">
@@ -1463,6 +1481,8 @@ function ComparePageContent() {
           </div>
 
           {tab === "courses" ? <CourseComparison /> : <ProfessorComparison />}
+
+          <CompareGuide />
         </div>
       </main>
 
@@ -1480,8 +1500,13 @@ export default function ComparePage() {
           style={{ background: "var(--app-bg-gradient)" }}
         >
           <Navigation variant="glass" />
-          <main className="pt-32 pb-20 relative z-10 flex justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-text-muted" />
+          <PageBanner
+            title="Compare Texas A&M courses and professors"
+            subtitle={`Compare up to ${MAX_ITEMS} courses or professors side by side using historical grades and student ratings.`}
+          />
+          <main className="relative z-10 px-4 pb-20 pt-10">
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-text-muted" />
+            <CompareGuide />
           </main>
           <Footer />
         </div>

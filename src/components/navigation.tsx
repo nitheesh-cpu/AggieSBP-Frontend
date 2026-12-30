@@ -14,6 +14,7 @@ import {
   CalendarClock,
   ChevronDown,
   Gauge,
+  Plug,
 } from "lucide-react";
 import { UserMenu } from "@/components/user-menu";
 import { MOBILE_APP_QUICK_LINKS } from "@/lib/nav-quick-links";
@@ -72,17 +73,17 @@ export const Navigation = ({
 
   const discoverItems = [
     {
-      name: "Schedule builder",
-      description: "Find electives you can take and schedules that fit",
-      href: "/planner",
-      icon: GraduationCap,
-      promoted: true,
-    },
-    {
       name: "Fit my schedule",
       description: "Find sections that work with your availability",
       href: "/discover/fit",
       icon: CalendarClock,
+      promoted: true,
+    },
+    {
+      name: "MCP",
+      description: "Connect Claude, ChatGPT, or Cursor to AggieSB+",
+      href: "/mcp",
+      icon: Plug,
       promoted: true,
     },
     {
@@ -104,6 +105,14 @@ export const Navigation = ({
       description: "Course counts, GPA, and ratings for every department",
       href: "/departments",
       icon: Building2,
+      promoted: false,
+    },
+    // Kept reachable but not promoted: a supplemental tool most visitors skip.
+    {
+      name: "Schedule builder",
+      description: "Find electives you can take and schedules that fit",
+      href: "/planner",
+      icon: GraduationCap,
       promoted: false,
     },
   ] as const;
@@ -206,13 +215,14 @@ export const Navigation = ({
                   aria-expanded={isDiscoverOpen}
                   aria-haspopup="menu"
                   className={`${linkClassName} gap-1 ${
-                    pathname.startsWith("/planner") ||
-                    pathname.startsWith("/discover/fit")
-                      ? // These have their own links at xl, so Discover is only
-                        // highlighted for them below xl.
+                    pathname.startsWith("/discover/fit") ||
+                    pathname.startsWith("/mcp")
+                      ? // Fit and MCP have their own links at xl, so Discover is
+                        // only highlighted for them below xl.
                         "bg-white/15 text-white xl:bg-transparent xl:text-white/80"
                       : pathname.startsWith("/discover") ||
-                          pathname.startsWith("/departments")
+                          pathname.startsWith("/departments") ||
+                          pathname.startsWith("/planner")
                         ? "bg-white/15 text-white"
                         : ""
                   }`}

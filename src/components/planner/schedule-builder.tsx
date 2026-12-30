@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "@/components/app-link";
-import { AlertTriangle, Check, Copy, Loader2, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Check, Copy, ExternalLink, Loader2, Sparkles, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -37,6 +37,7 @@ import {
 } from "@/lib/planner/schedule";
 import { keyLabel, parseTopicKey } from "@/lib/planner/topics";
 import { cn } from "@/lib/utils";
+import { getSyllabusUrl } from "@/lib/syllabus";
 
 import { CourseSearch } from "./course-search";
 import { EasinessPill } from "./course-state";
@@ -125,7 +126,7 @@ export function ScheduleBuilder({
   const [includeHonors, setIncludeHonors] = useState(false);
 
   const [running, setRunning] = useState(false);
-  const [result, setResult] = useState<(GenerateResult & { notOffered: string[] }) | null>(null);
+  const [result, setResult] = useState<(GenerateResult & { notOffered: string[]; termCode: string }) | null>(null);
   const [failed, setFailed] = useState(false);
 
   const totalPicks = subjects.reduce(
@@ -163,7 +164,7 @@ export function ScheduleBuilder({
           openOnly,
         },
       );
-      setResult({ ...generated, notOffered });
+      setResult({ ...generated, notOffered, termCode: term });
       track("schedule-builder-run", {
         term,
         set_classes: fixed.length,
@@ -324,7 +325,7 @@ export function ScheduleBuilder({
       {failed && (
         <p className="text-sm text-red-600">Couldn&apos;t load sections. Try again in a moment.</p>
       )}
-      {result && <Results result={result} />}
+      {result && result.termCode === term && <Results result={result} termCode={result.termCode} />}
     </div>
   );
 }
@@ -390,7 +391,13 @@ function TimeSelect({
   );
 }
 
-function Results({ result }: { result: GenerateResult & { notOffered: string[] } }) {
+function Results({
+  result,
+  termCode,
+}: {
+  result: GenerateResult & { notOffered: string[] };
+  termCode: string;
+}) {
   return (
     <div className="space-y-4">
       <div className="space-y-1 text-sm text-text-body">
@@ -422,14 +429,27 @@ function Results({ result }: { result: GenerateResult & { notOffered: string[] }
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         {result.options.map((option, i) => (
-          <OptionCard key={option.courses.join("|")} option={option} rank={i + 1} />
+          <OptionCard
+            key={option.courses.join("|")}
+            option={option}
+            rank={i + 1}
+            termCode={termCode}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-function OptionCard({ option, rank }: { option: Option; rank: number }) {
+function OptionCard({
+  option,
+  rank,
+  termCode,
+}: {
+  option: Option;
+  rank: number;
+  termCode: string;
+}) {
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const schedule = option.schedules[Math.min(index, option.schedules.length - 1)];
@@ -470,19 +490,34 @@ function OptionCard({ option, rank }: { option: Option; rank: number }) {
 
       <table className="w-full text-sm">
         <tbody>
-          {schedule.sections.map((s) => (
-            <tr key={s.crn} className="border-t border-border/60 align-top">
-              <td className="py-1.5 pr-2">
-                <Link
-                  href={`/course/${courseId(parseTopicKey(s.course).code)}`}
-                  className="font-medium text-text-heading hover:underline"
-                >
-                  {keyLabel(s.course)}
-                </Link>
-                <div className="text-xs text-text-muted">
-                  {s.type} {s.section} · CRN {s.crn}
-                </div>
-              </td>
+          {schedule.sections.map((s) => {
+            const syllabusUrl = getSyllabusUrl({ crn: s.crn, termCode });
+            return (
+              <tr key={s.crn} className="border-t border-border/60 align-top">
+                <td className="py-1.5 pr-2">
+                  <Link
+                    href={`/course/${courseId(parseTopicKey(s.course).code)}`}
+                    className="font-medium text-text-heading hover:underline"
+                  >
+                    {keyLabel(s.course)}
+                  </Link>
+                  <div className="flex flex-wrap items-center gap-x-2 text-xs text-text-muted">
+                    <span>
+                      {s.type} {s.section} · CRN {s.crn}
+                    </span>
+                    {syllabusUrl && (
+                      <a
+                        href={syllabusUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-accent underline decoration-border-strong underline-offset-2 transition-colors hover:text-text-heading hover:decoration-current"
+                      >
+                        Syllabus
+                        <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                      </a>
+                    )}
+                  </div>
+                </td>
               <td className="py-1.5 pr-2 text-text-body">
                 {s.instructor ?? "TBA"}
                 {s.easiness == null && (
@@ -505,7 +540,8 @@ function OptionCard({ option, rank }: { option: Option; rank: number }) {
                 {s.easiness != null && <EasinessPill score={s.easiness} />}
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
 

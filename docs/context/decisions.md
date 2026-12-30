@@ -437,3 +437,7 @@ Event names and data shapes are in `AnalyticsEvents` in `src/lib/analytics.ts` (
 ### D-065: Fit requests and planner syllabus links use request data (2026-12-30)
 
 The frontend splits fit-sections course keys into batches of 50 to match the API cap even when Fit My Schedule or the planner checks larger lists. Generated schedules carry their original term code, and results are hidden when the selected term differs. A section CRN can recur across terms, so the original term is required for its SimpleSyllabus link.
+
+### D-066: Courses metadata preserves the VM smoke test marker (2026-12-30)
+
+The VM's installed frontend deploy script looks for `Texas A&amp;M Courses` in the raw HTML of `/courses?q=CSCE`. Keep that prefix in the metadata title while the installed check uses it. The visible heading can describe course GPA and grade distributions separately.

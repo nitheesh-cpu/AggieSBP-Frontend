@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { SessionAuth } from "supertokens-auth-react/recipe/session";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import { motion } from "motion/react";
 import {
   Bell,
   BellRing,
@@ -339,12 +338,7 @@ function MyAlertsContent() {
       <main className="flex-grow pt-24 px-6 relative z-10">
         <div className="max-w-3xl mx-auto space-y-6 pb-20">
           {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="bg-card border border-border rounded-2xl p-5 md:p-6 flex items-center gap-4 md:gap-6"
-          >
+          <div className="bg-card border border-border rounded-2xl p-5 md:p-6 flex items-center gap-4 md:gap-6">
             <div className="h-10 w-10 flex items-center justify-center shrink-0">
               <Bell strokeWidth={1.5} className="h-6 w-6 text-text-muted" />
             </div>
@@ -356,22 +350,12 @@ function MyAlertsContent() {
                 Get notified when a watched section opens up
               </p>
             </div>
-          </motion.div>
+          </div>
 
           {/* At-a-glance alert dashboard */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.06 }}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-          >
-            <button
-              type="button"
-              onClick={() =>
-                document
-                  .getElementById("watched-sections")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <a
+              href="#watched-sections"
               className="rounded-xl border border-border bg-card p-4 text-left transition-colors duration-150 hover:bg-raised"
             >
               <BellRing strokeWidth={1.5} className="h-[18px] w-[18px] text-text-muted" />
@@ -381,14 +365,9 @@ function MyAlertsContent() {
               <p className="text-xs text-body dark:text-text-muted">
                 watched section{tracked.length === 1 ? "" : "s"}
               </p>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                document
-                  .getElementById("notification-devices")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
+            </a>
+            <a
+              href="#notification-devices"
               className="rounded-xl border border-border bg-card p-4 text-left transition-colors duration-150 hover:bg-raised"
             >
               <MonitorSmartphone strokeWidth={1.5} className="h-[18px] w-[18px] text-text-muted" />
@@ -398,9 +377,9 @@ function MyAlertsContent() {
               <p className="text-xs text-body dark:text-text-muted">
                 notification device{devices.length === 1 ? "" : "s"}
               </p>
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="#notification-setup"
               onClick={() => setSetupOpen(true)}
               className="rounded-xl border border-border bg-card p-4 text-left transition-colors duration-150 hover:bg-raised"
             >
@@ -415,16 +394,11 @@ function MyAlertsContent() {
               <p className="mt-1 text-xs text-body dark:text-text-muted">
                 {hasDeviceSetup ? "This device can receive alerts" : "Required to receive seat alerts"}
               </p>
-            </button>
-          </motion.div>
+            </a>
+          </div>
 
           {/* Setup */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="bg-card border border-border rounded-2xl p-5 md:p-6"
-          >
+          <div id="notification-setup" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-border bg-card p-5 md:p-6">
             <Collapsible open={setupOpen} onOpenChange={setSetupOpen}>
               <div className="flex items-center justify-between gap-4">
                 <h2 className="text-lg font-medium text-heading dark:text-text-heading flex items-center gap-2">
@@ -434,12 +408,12 @@ function MyAlertsContent() {
                 <CollapsibleTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-text-heading underline-offset-4 hover:underline"
+                    className="inline-flex items-center gap-2 min-h-8 shrink-0 text-sm font-medium text-text-heading underline-offset-4 hover:underline"
                     aria-label={setupOpen ? "Collapse setup steps" : "Expand setup steps"}
                   >
                     {setupOpen ? "Hide" : "Show"}
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform ${setupOpen ? "rotate-180" : ""}`}
+                      className={`h-4 w-4 motion-safe:transition-transform ${setupOpen ? "rotate-180" : ""}`}
                     />
                   </button>
                 </CollapsibleTrigger>
@@ -471,13 +445,13 @@ function MyAlertsContent() {
                         </li>
                       </ul>
                       {!isStandalone && (
-                        <p className="mt-3 text-amber-600 dark:text-amber-400 text-sm font-medium">
+                        <p className="mt-3 text-caution text-sm font-medium">
                           You&apos;re viewing in the browser. Add to home screen first for
                           reliable alerts.
                         </p>
                       )}
                       {isStandalone && (
-                        <p className="mt-3 text-green-600 dark:text-green-400 text-sm flex items-center gap-1">
+                        <p className="mt-3 text-emerald-700 dark:text-emerald-300 text-sm flex items-center gap-1">
                           <CheckCircle2 className="h-4 w-4" /> App is installed
                         </p>
                       )}
@@ -504,7 +478,7 @@ function MyAlertsContent() {
                         <Button
                           onClick={handleEnable}
                           disabled={loading || hasDeviceSetup}
-                          className="bg-primary text-primary-foreground hover:bg-[#330000] dark:hover:bg-primary/90"
+                          className="bg-primary text-primary-foreground hover:bg-primary/90"
                         >
                           {loading
                             ? "Checking connection..."
@@ -516,15 +490,15 @@ function MyAlertsContent() {
                         </Button>
                       </div>
                       {success && (
-                        <p className="mt-3 text-green-600 dark:text-green-400 text-sm flex items-center gap-1">
-                          <CheckCircle2 className="h-4 w-4" /> You&apos;re all set!
+                        <p className="mt-3 text-emerald-700 dark:text-emerald-300 text-sm flex items-center gap-1">
+                          <CheckCircle2 className="h-4 w-4" /> You&apos;re all set
                         </p>
                       )}
                       {error === "Permission denied" ? (
                         // An app installed from the old address lands here
                         // outside its window, where notifications can't be
                         // allowed (D-053).
-                        <p className="mt-3 text-red-500 dark:text-red-400 text-sm">
+                        <p role="alert" className="mt-3 text-destructive text-sm">
                           Notifications are blocked for aggiesbp.com. If you opened an AggieSB+
                           icon added before the move,{" "}
                           <Link href="/moved" className="underline underline-offset-2">
@@ -534,7 +508,7 @@ function MyAlertsContent() {
                           settings.
                         </p>
                       ) : error ? (
-                        <p className="mt-3 text-red-500 dark:text-red-400 text-sm">
+                        <p role="alert" className="mt-3 text-destructive text-sm">
                           {error}
                         </p>
                       ) : null}
@@ -561,19 +535,14 @@ function MyAlertsContent() {
                 </div>
               </CollapsibleContent>
             </Collapsible>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-            className="bg-card border border-border rounded-2xl p-5 md:p-6"
-          >
+          <div className="bg-card border border-border rounded-2xl p-5 md:p-6">
             {/* Test buttons */}
             <div className="pt-6 border-t border-border">
-              <h3 className="font-medium text-heading dark:text-text-heading mb-2">
+              <h2 className="font-medium text-heading dark:text-text-heading mb-2">
                 Test your setup
-              </h3>
+              </h2>
               <p className="text-sm text-body dark:text-text-muted mb-4">
                 Send a test notification to this device to verify alerts are working.
               </p>
@@ -588,33 +557,33 @@ function MyAlertsContent() {
                 </Button>
               </div>
               {testStatus && (
-                <p className="mt-3 text-green-600 dark:text-green-400 text-sm">
+                <p role="status" className="mt-3 text-emerald-700 dark:text-emerald-300 text-sm">
                   {testStatus}
                 </p>
               )}
               {testError && (
-                <p className="mt-3 text-red-500 dark:text-red-400 text-sm">
+                <p role="alert" className="mt-3 text-destructive text-sm">
                   {testError}
                 </p>
               )}
             </div>
 
             {/* Notification devices */}
-            <div id="notification-devices" className="scroll-mt-24 pt-6 border-t border-border mt-6">
+            <div id="notification-devices" tabIndex={-1} className="scroll-mt-24 pt-6 border-t border-border mt-6">
               <Collapsible open={devicesOpen} onOpenChange={setDevicesOpen}>
                 <div className="flex items-center justify-between gap-4 mb-2">
-                  <h3 className="text-lg font-medium text-heading dark:text-text-heading">
+                  <h2 className="text-lg font-medium text-heading dark:text-text-heading">
                     Connected devices
-                  </h3>
+                  </h2>
                   <CollapsibleTrigger asChild>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-2 text-sm font-medium text-text-heading underline-offset-4 hover:underline"
+                      className="inline-flex items-center gap-2 min-h-8 shrink-0 text-sm font-medium text-text-heading underline-offset-4 hover:underline"
                       aria-label={devicesOpen ? "Collapse connected devices" : "Expand connected devices"}
                     >
                       {devicesOpen ? "Hide" : "Show"}
                       <ChevronDown
-                        className={`h-4 w-4 transition-transform ${devicesOpen ? "rotate-180" : ""}`}
+                        className={`h-4 w-4 motion-safe:transition-transform ${devicesOpen ? "rotate-180" : ""}`}
                       />
                     </button>
                   </CollapsibleTrigger>
@@ -629,7 +598,7 @@ function MyAlertsContent() {
                     </p>
                   )}
                   {devicesError && (
-                    <p className="text-sm text-red-500 dark:text-red-400">
+                    <p role="alert" className="text-sm text-destructive">
                       {devicesError}
                     </p>
                   )}
@@ -657,7 +626,7 @@ function MyAlertsContent() {
                         return (
                         <div
                           key={device.id}
-                          className="rounded-xl border border-border/60 bg-white/60 p-4 dark:border-border dark:bg-card"
+                          className="rounded-xl border border-border bg-canvas p-4"
                         >
                           <div className="flex items-start gap-3">
                             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border text-text-muted">
@@ -721,17 +690,17 @@ function MyAlertsContent() {
               </Collapsible>
             </div>
 
-            <div id="watched-sections" className="scroll-mt-24 pt-6 border-t border-border mt-6">
-              <h3 className="text-lg font-medium text-heading dark:text-text-heading mb-2">
+            <div id="watched-sections" tabIndex={-1} className="scroll-mt-24 pt-6 border-t border-border mt-6">
+              <h2 className="text-lg font-medium text-heading dark:text-text-heading mb-2">
                 Watched classes
-              </h3>
+              </h2>
               {trackedLoading && (
                 <p className="text-sm text-body dark:text-text-muted">
                   Loading watched sections...
                 </p>
               )}
               {trackedError && (
-                <p className="text-sm text-red-500 dark:text-red-400">
+                <p role="alert" className="text-sm text-destructive">
                   {trackedError}
                 </p>
               )}
@@ -747,12 +716,12 @@ function MyAlertsContent() {
                     return (
                       <div
                         key={courseCode}
-                        className="rounded-xl border border-border bg-white/40 dark:bg-card p-4"
+                        className="rounded-xl border border-border bg-canvas p-4"
                       >
                         <div className="mb-3">
-                          <h4 className="text-base font-medium text-heading dark:text-text-heading">
+                          <h3 className="text-base font-medium text-heading dark:text-text-heading">
                             {courseCode}
-                          </h4>
+                          </h3>
                           <p className="text-xs text-body dark:text-text-muted">
                             {sections.length} watched section{sections.length === 1 ? "" : "s"}
                           </p>
@@ -770,7 +739,7 @@ function MyAlertsContent() {
                             return (
                               <div
                                 key={item.id}
-                                className="flex items-center justify-between gap-3 rounded-md border border-border/60 dark:border-border bg-white/70 dark:bg-card px-3 py-2"
+                                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2"
                               >
                                 <div className="flex flex-col">
                                   <span className="font-medium text-heading dark:text-text-heading">
@@ -797,6 +766,7 @@ function MyAlertsContent() {
                                   size="sm"
                                   variant="outline"
                                   className="border-border text-text-body"
+                                  aria-label={`Stop watching ${courseCode} section ${sectionNumber}, term ${item.term_code}`}
                                   disabled={removingIds.has(item.id)}
                                   onClick={async () => {
                                     if (removingIds.has(item.id)) return;
@@ -835,7 +805,7 @@ function MyAlertsContent() {
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
         </div>
       </main>
       <Footer />

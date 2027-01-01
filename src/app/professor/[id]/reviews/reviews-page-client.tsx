@@ -164,12 +164,12 @@ export default function ProfessorReviewsPageClient({
         <div className="max-w-4xl mx-auto px-6">
           {/* Back Button */}
           <div className="mb-6">
-            <Link href={`/professor/${professor.id}`}>
-              <Button variant="outline" className="flex items-center gap-2">
+            <Button asChild variant="outline" className="h-auto min-h-9 whitespace-normal">
+              <Link href={`/professor/${professor.id}`}>
                 <ArrowLeft className="w-4 h-4" />
                 Back to {professor.name}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
 
           {/* Professor Header - Compact */}
@@ -215,7 +215,7 @@ export default function ProfessorReviewsPageClient({
                 setCourseFilter(value === "all" ? "" : value)
               }
             >
-              <SelectTrigger className="w-[140px] h-9 bg-canvas border-border text-sm dark:bg-raised">
+              <SelectTrigger aria-label="Filter reviews by course" className="w-[140px] h-9 bg-canvas border-border text-sm dark:bg-raised">
                 <SelectValue placeholder="All Courses" />
               </SelectTrigger>
               <SelectContent className="bg-canvas border-border">
@@ -232,7 +232,7 @@ export default function ProfessorReviewsPageClient({
               value={sortBy}
               onValueChange={(value: SortBy) => setSortBy(value)}
             >
-              <SelectTrigger className="w-[140px] h-9 bg-canvas border-border text-sm dark:bg-raised">
+              <SelectTrigger aria-label="Sort reviews" className="w-[140px] h-9 bg-canvas border-border text-sm dark:bg-raised">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-canvas border-border">
@@ -248,7 +248,7 @@ export default function ProfessorReviewsPageClient({
                 setMinRating(value === "none" ? undefined : Number(value))
               }
             >
-              <SelectTrigger className="w-[120px] h-9 bg-canvas border-border text-sm dark:bg-raised">
+              <SelectTrigger aria-label="Minimum review rating" className="w-[120px] h-9 bg-canvas border-border text-sm dark:bg-raised">
                 <SelectValue placeholder="Any Rating" />
               </SelectTrigger>
               <SelectContent className="bg-canvas border-border">
@@ -289,7 +289,7 @@ export default function ProfessorReviewsPageClient({
           {error && (
             <div
               role="alert"
-              className="mb-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+              className="mb-4 flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
             >
               <AlertCircle className="h-4 w-4 shrink-0" />
               {error}
@@ -396,7 +396,7 @@ export default function ProfessorReviewsPageClient({
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3">
+            <nav aria-label="Review pages" className="flex flex-wrap items-center justify-center gap-3">
               <Button
                 size="lg"
                 onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
@@ -407,7 +407,7 @@ export default function ProfessorReviewsPageClient({
                 Previous
               </Button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                   const page = currentPage <= 3 ? i + 1 : currentPage - 2 + i;
                   if (page > totalPages) return null;
@@ -418,6 +418,8 @@ export default function ProfessorReviewsPageClient({
                       variant={currentPage === page ? "default" : "outline"}
                       size="lg"
                       onClick={() => setCurrentPage(page)}
+                      aria-label={`Page ${page}`}
+                      aria-current={currentPage === page ? "page" : undefined}
                       className={
                         currentPage === page
                           ? "bg-maroon-band text-on-maroon hover:bg-maroon-band"
@@ -441,7 +443,7 @@ export default function ProfessorReviewsPageClient({
                 Next
                 <ChevronRight className="w-4 h-4" />
               </Button>
-            </div>
+            </nav>
           )}
 
           {!loading && reviewsData.reviews.length === 0 && (

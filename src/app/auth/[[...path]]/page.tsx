@@ -9,23 +9,23 @@ import { ErrorBoundary } from "react-error-boundary";
 
 function AuthErrorFallback({ error, resetErrorBoundary }: any) {
     return (
-        <div className="flex flex-col items-center justify-center min-h-dvh bg-black text-white p-4">
-            <div className="max-w-md w-full border-2 border-red-500 rounded-lg p-6 bg-red-500/10">
-                <h2 className="text-xl font-medium mb-4 text-red-500">Authentication Service Error</h2>
-                <p className="text-sm text-gray-300 mb-4">
-                    The frontend couldn't initialize the sign-in providers. This usually means the FastAPI backend is returning a 400 error because the Google ThirdParty provider is not fully configured in the backend SuperTokens recipe.
+        <main id="main" className="flex flex-col items-center justify-center min-h-dvh bg-canvas text-text-heading p-4">
+            <div className="max-w-md w-full border border-destructive/40 rounded-lg p-6 bg-destructive/10">
+                <h1 className="text-xl font-medium mb-4 text-destructive">Sign-in is unavailable</h1>
+                <p className="text-sm text-text-body mb-4">
+                    Sign-in is unavailable right now. Try again in a few minutes.
                 </p>
-                <div className="bg-black/50 p-2 rounded text-xs mb-6 overflow-x-auto text-red-300 font-mono">
+                <div className="bg-raised p-2 rounded text-xs mb-6 overflow-x-auto text-text-body font-mono">
                     {error.message}
                 </div>
                 <button
                     onClick={resetErrorBoundary}
-                    className="w-full bg-red-500 text-white font-medium py-2 px-4 rounded hover:bg-red-600 transition-colors"
+                    className="w-full bg-primary text-primary-foreground font-medium py-2 px-4 rounded hover:bg-primary/90 transition-colors"
                 >
                     Retry
                 </button>
             </div>
-        </div>
+        </main>
     );
 }
 

@@ -19,7 +19,7 @@ export default function NotFound() {
       <Navigation variant="glass" />
 
       <main className="relative z-10 flex flex-1 flex-col items-center px-4 pb-16 pt-28 text-center sm:pt-32">
-        <p className="text-xs font-medium tracking-[0.2em] text-text-muted">
+        <p className="text-sm text-text-muted">
           Error 404
         </p>
         <h1

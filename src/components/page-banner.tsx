@@ -36,7 +36,7 @@ export function PageBanner({ title, subtitle, children, aside }: PageBannerProps
 
       <div className="mx-auto flex max-w-7xl items-end justify-between gap-8 px-4 pb-10 pt-10 sm:px-6 sm:pb-12 sm:pt-12">
         <div className="min-w-0 max-w-3xl flex-1">
-          <h1 className="text-[32px]font-medium leading-tight tracking-[-0.01em] text-white sm:text-[40px]">
+          <h1 className="text-[32px] font-medium leading-tight tracking-[-0.01em] text-white sm:text-[40px]">
             {title}
           </h1>
           {subtitle && (

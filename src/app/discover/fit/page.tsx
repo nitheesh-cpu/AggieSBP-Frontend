@@ -850,7 +850,7 @@ export default function DiscoverFitPage() {
       />
       <main className="pt-10 pb-20 max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
 
-        <Card className="bg-white/55 dark:bg-card backdrop-blur-md border-border">
+        <Card className="bg-card border-border">
           <CardContent className="pt-6 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Select value={termCode || undefined} onValueChange={setTermCode}>
@@ -879,7 +879,7 @@ export default function DiscoverFitPage() {
               setCampusOptions([]);
             }}
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Find classes by"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="ucc">Core curriculum categories</SelectItem>
               <SelectItem value="department">Departments</SelectItem>
@@ -969,11 +969,12 @@ export default function DiscoverFitPage() {
                           <button
                             key={u}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => toggleUcc(u)}
                             className={`rounded-full px-3 py-1.5 text-xs border transition-colors ${
                               active
                                 ? "bg-maroon-band text-on-maroon border-transparent"
-                                : "bg-card text-text-body border-border hover:bg-black/5 dark:hover:bg-raised"
+                                : "bg-card text-text-body border-border hover:bg-raised"
                             }`}
                           >
                             {u}
@@ -983,6 +984,7 @@ export default function DiscoverFitPage() {
                   ) : (
                     <div className="w-full space-y-3">
                       <Input
+                        aria-label="Search departments by code or name"
                         placeholder="Search departments by code or name..."
                         value={departmentSearch}
                         onChange={(e) => setDepartmentSearch(e.target.value)}
@@ -1001,8 +1003,9 @@ export default function DiscoverFitPage() {
                               <button
                                 key={d.code}
                                 type="button"
+                                aria-label={`Add ${d.code}${d.name ? ` ${d.name}` : ""}`}
                                 onClick={() => toggleDepartment(d.code)}
-                                className="rounded-full px-3 py-1.5 text-xs border transition-colors bg-card text-text-body border-border hover:bg-black/5 dark:hover:bg-raised"
+                                className="rounded-full px-3 py-1.5 text-xs border transition-colors bg-card text-text-body border-border hover:bg-raised"
                               title={d.name ?? d.code}
                               >
                               {d.code}
@@ -1034,6 +1037,7 @@ export default function DiscoverFitPage() {
                                 <button
                                   key={code}
                                   type="button"
+                                  aria-label={`Remove ${code}${dept?.name ? ` ${dept.name}` : ""}`}
                                   onClick={() => toggleDepartment(code)}
                                   className="rounded-full px-3 py-1.5 text-xs border transition-colors bg-maroon-band text-on-maroon border-transparent"
                                   title={`Remove ${dept?.name ?? code}`}
@@ -1059,7 +1063,7 @@ export default function DiscoverFitPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-white/55 dark:bg-card backdrop-blur-md border-border">
+        <Card className="bg-card border-border">
           <CardContent className="pt-6 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <h2 className="font-medium text-text-heading">Times you&apos;re busy</h2>
@@ -1079,8 +1083,8 @@ export default function DiscoverFitPage() {
               classes, work, or other commitments to narrow it down.
             </p>
           )}
-          {blocks.map((b) => (
-            <div key={b.id} className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          {blocks.map((b, index) => (
+            <div key={b.id} role="group" aria-label={`Busy time ${index + 1}`} className="grid grid-cols-1 md:grid-cols-4 gap-2">
               <div className="rounded-md border border-border p-2">
                 <div className="flex flex-wrap gap-1">
                   {(["M", "T", "W", "R", "F"] as Day[]).map((d) => {
@@ -1089,11 +1093,13 @@ export default function DiscoverFitPage() {
                       <button
                         key={d}
                         type="button"
+                        aria-label={{ M: "Monday", T: "Tuesday", W: "Wednesday", R: "Thursday", F: "Friday" }[d]}
+                        aria-pressed={active}
                         onClick={() => toggleBlockDay(b.id, d)}
-                        className={`rounded-full px-2.5 py-1 text-xs border transition-colors ${
+                        className={`min-h-8 min-w-8 rounded-full px-2.5 py-1 text-xs border transition-colors ${
                           active
                             ? "bg-maroon-band text-on-maroon border-transparent"
-                            : "bg-card text-text-body border-border hover:bg-black/5 dark:hover:bg-raised"
+                            : "bg-card text-text-body border-border hover:bg-raised"
                         }`}
                       >
                         {d}
@@ -1138,11 +1144,11 @@ export default function DiscoverFitPage() {
               "Find classes that fit"
             )}
           </Button>
-          {error && <p className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+          {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
         </div>
 
         {!loadingCandidates && courses.length > 0 && (
-          <p className="text-sm text-text-body">
+          <p role="status" className="text-sm text-text-body">
             {fitCourseCount} of {courses.length} classes have at least one
             {seatFilter === "open" ? " open" : ""} section that fits your busy times
             {hasActiveSectionFilters ? " and the filters below" : ""}.
@@ -1150,7 +1156,7 @@ export default function DiscoverFitPage() {
         )}
 
         {!loadingCandidates && courses.length > 0 && !loadingFit && (
-          <Card className="bg-white/55 dark:bg-card backdrop-blur-md border-border">
+          <Card className="bg-card border-border">
             <CardContent className="pt-4 space-y-4">
               <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
                 <div className="flex items-center gap-2 text-text-heading">
@@ -1159,7 +1165,7 @@ export default function DiscoverFitPage() {
                 </div>
                 {campusOptions.length > 1 && (
                 <div className="flex flex-col gap-1.5 min-w-[200px]">
-                  <Label className="text-xs text-text-body">
+                  <Label htmlFor="fit-campus" className="text-xs text-text-body">
                     Campus
                   </Label>
                   <Select
@@ -1168,7 +1174,7 @@ export default function DiscoverFitPage() {
                       setSectionCampus(v === FIT_CAMPUS_SELECT_ANY ? "" : v)
                     }
                   >
-                    <SelectTrigger className="h-9 w-full sm:w-[220px]">
+                    <SelectTrigger id="fit-campus" className="h-9 w-full sm:w-[220px]">
                       <SelectValue placeholder="Any campus" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1183,14 +1189,14 @@ export default function DiscoverFitPage() {
                 </div>
                 )}
                 <div className="flex flex-col gap-1.5 min-w-[200px]">
-                  <Label className="text-xs text-text-body">
+                  <Label htmlFor="fit-seats" className="text-xs text-text-body">
                     Seats
                   </Label>
                   <Select
                     value={seatFilter}
                     onValueChange={(v) => setSeatFilter(v as DiscoverFitSeatFilter)}
                   >
-                    <SelectTrigger className="h-9 w-full sm:w-[200px]">
+                    <SelectTrigger id="fit-seats" className="h-9 w-full sm:w-[200px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1201,17 +1207,19 @@ export default function DiscoverFitPage() {
                   </Select>
                 </div>
                 <div className="flex flex-col gap-1.5 min-w-[220px]">
-                  <Label className="text-xs text-text-body">
+                  <Label id="fit-section-type-label" htmlFor="fit-section-type" className="text-xs text-text-body">
                     Section type (honors, online, …)
                   </Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
+                        id="fit-section-type"
+                        aria-labelledby="fit-section-type-label fit-section-type-value"
                         variant="outline"
                         className="h-9 w-full sm:w-[260px] justify-between font-normal"
                         type="button"
                       >
-                        <span className="truncate text-left">
+                        <span id="fit-section-type-value" className="truncate text-left">
                           {selectedAttributeDescs.length === 0
                             ? "Any type"
                             : `${selectedAttributeDescs.length} selected`}
@@ -1222,6 +1230,7 @@ export default function DiscoverFitPage() {
                     <PopoverContent className="w-[min(100vw-2rem,380px)] p-0" align="start">
                       <div className="p-2 border-b border-border">
                         <Input
+                          aria-label="Search section types"
                           placeholder="Search attributes…"
                           value={attributeSearch}
                           onChange={(e) => setAttributeSearch(e.target.value)}
@@ -1241,7 +1250,7 @@ export default function DiscoverFitPage() {
                             return (
                               <label
                                 key={attr}
-                                className="flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-black/5 dark:hover:bg-raised cursor-pointer"
+                                className="flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-raised cursor-pointer"
                               >
                                 <Checkbox
                                   checked={checked}
@@ -1364,7 +1373,7 @@ export default function DiscoverFitPage() {
                                       : "Easiness differs by professor. See each section below."
                                   }
                                 >
-                                  <div className="flex h-12 min-w-12 items-center justify-center rounded-full bg-muted px-3 text-lg font-bold tabular-nums text-text-heading ring-2 ring-border">
+                                  <div className="flex h-12 min-w-12 items-center justify-center rounded-full bg-muted px-3 text-lg font-semibold tabular-nums text-text-heading ring-2 ring-border">
                                     {lo === hi ? lo : `${lo}–${hi}`}
                                     {someUnknown && "?"}
                                   </div>
@@ -1377,7 +1386,7 @@ export default function DiscoverFitPage() {
                                   className="flex shrink-0 flex-col items-center"
                                   title="None of these sections' professors have history for this course."
                                 >
-                                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-lg font-bold text-text-muted ring-2 ring-border">
+                                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-lg font-semibold text-text-muted ring-2 ring-border">
                                     ?
                                   </div>
                                   <span className="mt-1 text-xs font-medium text-text-body">no history</span>
@@ -1516,8 +1525,9 @@ export default function DiscoverFitPage() {
                           {sections.length > 3 && (
                             <button
                               type="button"
+                              aria-expanded={expanded}
                               onClick={() => setExpandedCourse(expanded ? null : cardKey)}
-                              className="mt-2 text-xs font-medium text-text-heading underline underline-offset-2"
+                              className="mt-2 min-h-8 text-sm font-medium text-text-heading underline underline-offset-2"
                             >
                               {expanded
                                 ? "Show fewer sections"

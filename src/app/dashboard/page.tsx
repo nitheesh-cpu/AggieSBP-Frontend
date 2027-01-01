@@ -4,7 +4,6 @@ import Link from "@/components/app-link";
 import { useEffect, useState } from "react";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import { motion } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -22,6 +21,7 @@ import {
 } from "lucide-react";
 import { MOBILE_APP_QUICK_LINKS } from "@/lib/nav-quick-links";
 import { GlobalOmnibar } from "@/components/home/global-omnibar";
+import { useExtensionLink } from "@/components/home/home-shared";
 import { PageBanner } from "@/components/page-banner";
 import { track } from "@/lib/analytics";
 import {
@@ -36,9 +36,6 @@ import {
   SeatAlertPreview,
   UccPreview,
 } from "@/components/dashboard/tool-previews";
-
-const EXTENSION_URL =
-  "https://chromewebstore.google.com/detail/aggie-schedule-builder-pl/glckdcnecomhlmlegmjdceblibmaljpm";
 
 type Tool = {
   title: string;
@@ -109,8 +106,8 @@ const TOOL_GROUPS: { title: string; hint: string; tools: Tool[] }[] = [
         Preview: FitPreview,
       },
       {
-        title: "Degree planner",
-        description: "Track your courses and check prerequisites",
+        title: "Schedule builder",
+        description: "Build schedules from your courses and starred electives",
         href: "/planner",
         icon: GraduationCap,
         Preview: PlannerPreview,
@@ -121,6 +118,8 @@ const TOOL_GROUPS: { title: string; hint: string; tools: Tool[] }[] = [
 
 export default function DashboardPage() {
   const [isStandalone, setIsStandalone] = useState(false);
+  const extension = useExtensionLink();
+  const ExtensionCard = extension ? "a" : "div";
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -140,7 +139,7 @@ export default function DashboardPage() {
     <div
       className={
         isStandalone
-          ? "relative flex h-[calc(100dvh-env(safe-area-inset-top))] max-h-[calc(100dvh-env(safe-area-inset-top))] min-h-0 flex-col overflow-hidden bg-canvas"
+          ? "relative flex min-h-[calc(100dvh-env(safe-area-inset-top))] flex-col bg-canvas"
           : "relative flex min-h-dvh flex-col bg-canvas"
       }
     >
@@ -154,6 +153,7 @@ export default function DashboardPage() {
             : "relative z-10 flex-grow pb-16"
         }
       >
+        {isStandalone && <h1 className="sr-only">Dashboard</h1>}
         {isStandalone ? (
           <div className="flex min-h-0 flex-1 flex-col gap-4">
             {standalonePrimary ? (
@@ -165,14 +165,14 @@ export default function DashboardPage() {
                 {standalonePrimary.name}
               </Link>
             ) : null}
-            <div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:gap-4">
               {standaloneRest.map((item) => (
                 <Link
                   key={`${item.href}-${item.name}`}
                   href={item.href}
                   className="flex min-h-0 min-w-0 items-center justify-center rounded-xl border border-border bg-card px-3 py-4 text-center text-sm font-medium text-text-heading transition-colors hover:bg-raised sm:px-4 sm:text-base"
                 >
-                  <span className="line-clamp-2 leading-snug">{item.name}</span>
+                  <span className="min-w-0 wrap-break-word leading-snug">{item.name}</span>
                 </Link>
               ))}
             </div>
@@ -191,6 +191,9 @@ export default function DashboardPage() {
             <img
               src="/pixel-reveille.png"
               alt=""
+              width={176}
+              height={176}
+              decoding="async"
               className="h-44 w-44 object-contain"
               style={{ imageRendering: "pixelated" }}
             />
@@ -231,12 +234,14 @@ export default function DashboardPage() {
                 </div>
               </Link>
 
-              <a
-                href={EXTENSION_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => track("extension-click", { from: "dashboard", browser: "chrome" })}
-                className="group flex flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-150 hover:border-border-strong"
+              <ExtensionCard
+                {...(extension && {
+                  href: extension.href,
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                  onClick: () => track("extension-click", { from: "dashboard", browser: extension.browser }),
+                })}
+                className={`flex flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-150 ${extension ? "hover:border-border-strong" : ""}`}
               >
                 <div className="flex items-center gap-2">
                   <Puzzle strokeWidth={1.5} className="h-[18px] w-[18px] text-text-muted" aria-hidden />
@@ -249,13 +254,13 @@ export default function DashboardPage() {
                   <ExtensionPreview />
                 </div>
                 <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-text-heading">
-                  Add to Chrome
+                  {extension?.label ?? "Get the extension"}
                   <ArrowUpRight
                     strokeWidth={1.5}
-                    className="h-4 w-4 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    className="h-4 w-4"
                   />
                 </span>
-              </a>
+              </ExtensionCard>
             </section>
 
             {TOOL_GROUPS.map((group) => (
@@ -278,7 +283,7 @@ export default function DashboardPage() {
                             <h3 className="text-sm font-medium text-text-heading">{title}</h3>
                             <ArrowRight
                               strokeWidth={1.5}
-                              className="ml-auto h-4 w-4 shrink-0 text-text-muted transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:text-text-heading"
+                              className="ml-auto h-4 w-4 shrink-0 text-text-muted transition-colors duration-150 group-hover:text-text-heading"
                             />
                           </div>
                           <p className="mt-1.5 text-sm leading-5 text-text-body">{description}</p>

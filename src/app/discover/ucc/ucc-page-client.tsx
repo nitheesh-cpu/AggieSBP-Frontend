@@ -325,10 +325,10 @@ function UCCDiscoveryContent({
                   }}
                   value={selectedTerm}
                 >
-                  <SelectTrigger className="h-12 w-full bg-card/80 backdrop-blur-md border-border dark:bg-card dark:text-text-heading rounded-full px-5 shadow-sm transition-colors sm:w-72">
+                  <SelectTrigger aria-label="Term" className="h-12 w-full bg-card border-border dark:text-text-heading rounded-full px-5 shadow-sm transition-colors sm:w-72">
                     <SelectValue placeholder={fetchingTerms ? "Loading terms..." : "Select a Term"} />
                   </SelectTrigger>
-                  <SelectContent className="bg-card/80 backdrop-blur-md border-border dark:bg-card dark:text-text-heading rounded-full px-5 shadow-sm transition-colors">
+                  <SelectContent className="bg-card border-border dark:text-text-heading">
                     <SelectGroup>
                       <SelectLabel>Available Terms</SelectLabel>
                       {(() => {
@@ -350,7 +350,7 @@ function UCCDiscoveryContent({
                   }}
                   value={sortKey}
                 >
-                  <SelectTrigger className="h-12 w-full bg-card/80 backdrop-blur-md border-border dark:bg-card dark:text-text-heading rounded-full px-5 shadow-sm transition-colors sm:w-48">
+                  <SelectTrigger aria-label="Sort by" className="h-12 w-full bg-card border-border dark:text-text-heading rounded-full px-5 shadow-sm transition-colors sm:w-48">
                     <ArrowUpDown className="mr-1 h-4 w-4 shrink-0 text-text-muted" />
                     <SelectValue />
                   </SelectTrigger>
@@ -369,9 +369,7 @@ function UCCDiscoveryContent({
             </div>
 
             {/* Mascot & Legend Section - Always mounted so animation works */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+            <div
               className="mb-10 md:mb-15 flex flex-col md:flex-row items-center md:items-start justify-center gap-4"
             >
               {/* Reveille Avatar */}
@@ -382,6 +380,9 @@ function UCCDiscoveryContent({
                 <img
                   src="/pixel-reveille.png"
                   alt="Reveille - The First Lady of Aggieland"
+                  width={240}
+                  height={240}
+                  decoding="async"
                   className="w-60 h-60 md:w-60 md:h-60 object-contain"
                   style={{ imageRendering: "pixelated" }}
                 />
@@ -400,40 +401,40 @@ function UCCDiscoveryContent({
                     <div className="flex items-center gap-4">
                       <Loader2 className="w-6 h-6 animate-spin text-primary shrink-0" />
                       <div>
-                        <h3 className="font-medium text-lg leading-relaxed text-primary mb-1">
+                        <p className="font-medium text-lg leading-relaxed text-primary mb-1">
                           *sniff sniff*
-                        </h3>
+                        </p>
                         <p className="text-sm text-text-body dark:text-text-heading">
-                          Fetching the <strong className="text-emerald-500">easiest</strong> courses for you...
+                          Fetching the <strong className="text-positive">easiest</strong> courses for you...
                         </p>
                       </div>
                     </div>
                   ) : !selectedTerm ? (
                     // Intro State
                     <>
-                      <h3 className="font-medium text-lg leading-relaxed text-primary mb-3">
+                      <p className="font-medium text-lg leading-relaxed text-primary mb-3">
                         Howdy
-                      </h3>
+                      </p>
                       <p className="text-sm text-text-body dark:text-text-heading">
-                        I&apos;m <strong>Reveille</strong>! Pick a term above, and I&apos;ll fetch the <strong className="text-emerald-500 font-medium bg-emerald-500/10 px-1 rounded">EASIEST</strong> core curriculum courses for you.
+                        I&apos;m <strong>Reveille</strong>. Pick a term above, and I&apos;ll fetch the <strong className="text-positive font-medium">easiest</strong> core curriculum courses for you.
                       </p>
                     </>
                   ) : (
                     // Metrics Legend (Active State)
                     <>
-                      <h3 className="font-medium text-lg lg:text-xl leading-relaxed text-primary mb-4">
+                      <p className="font-medium text-lg lg:text-xl leading-relaxed text-primary mb-4">
                         Here&apos;s what the numbers mean
-                      </h3>
+                      </p>
                       <EasinessLegend showAbRate />
                     </>
                   )}
                 </div>
               </div>
-            </motion.div>
+            </div>
 
             {/* Section Filters */}
             {selectedTerm && (
-              <Card className="mb-10 bg-white/55 dark:bg-card backdrop-blur-md border-border">
+              <Card className="mb-10 bg-card border-border">
                 <CardContent className="pt-4">
                   <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
                     <div className="flex items-center gap-2 text-text-heading lg:self-center">
@@ -442,7 +443,7 @@ function UCCDiscoveryContent({
                     </div>
                     {filterOptions.campuses.length > 1 && (
                       <div className="flex flex-col gap-1.5 min-w-[200px]">
-                        <Label className="text-xs text-text-body">
+                        <Label htmlFor="ucc-campus" className="text-xs text-text-body">
                           Campus
                         </Label>
                         <Select
@@ -453,7 +454,7 @@ function UCCDiscoveryContent({
                             setCampus(next);
                           }}
                         >
-                          <SelectTrigger className="h-9 w-full sm:w-[220px]">
+                          <SelectTrigger id="ucc-campus" className="h-9 w-full sm:w-[220px]">
                             <SelectValue placeholder="Any campus" />
                           </SelectTrigger>
                           <SelectContent>
@@ -468,7 +469,7 @@ function UCCDiscoveryContent({
                       </div>
                     )}
                     <div className="flex flex-col gap-1.5 min-w-[200px]">
-                      <Label className="text-xs text-text-body">
+                      <Label htmlFor="ucc-seats" className="text-xs text-text-body">
                         Seats
                       </Label>
                       <Select
@@ -478,7 +479,7 @@ function UCCDiscoveryContent({
                           setSeatFilter(v as SeatFilter);
                         }}
                       >
-                        <SelectTrigger className="h-9 w-full sm:w-[240px]">
+                        <SelectTrigger id="ucc-seats" className="h-9 w-full sm:w-[240px]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -489,17 +490,19 @@ function UCCDiscoveryContent({
                       </Select>
                     </div>
                     <div className="flex flex-col gap-1.5 min-w-[220px]">
-                      <Label className="text-xs text-text-body">
+                      <Label id="ucc-section-type-label" htmlFor="ucc-section-type" className="text-xs text-text-body">
                         Section type (honors, online, …)
                       </Label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
+                            id="ucc-section-type"
+                            aria-labelledby="ucc-section-type-label ucc-section-type-value"
                             variant="outline"
                             className="h-9 w-full sm:w-[260px] justify-between font-normal"
                             type="button"
                           >
-                            <span className="truncate text-left">
+                            <span id="ucc-section-type-value" className="truncate text-left">
                               {sectionTypes.length === 0
                                 ? "Any type"
                                 : `${sectionTypes.length} selected`}
@@ -510,6 +513,7 @@ function UCCDiscoveryContent({
                         <PopoverContent className="w-[min(100vw-2rem,380px)] p-0" align="start">
                           <div className="p-2 border-b border-border">
                             <Input
+                              aria-label="Search section types"
                               placeholder="Search section types…"
                               value={sectionTypeSearch}
                               onChange={(e) => setSectionTypeSearch(e.target.value)}
@@ -526,7 +530,7 @@ function UCCDiscoveryContent({
                               {filteredSectionTypeOptions.map((type) => (
                                 <label
                                   key={type}
-                                  className="flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-black/5 dark:hover:bg-raised cursor-pointer"
+                                  className="flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-raised cursor-pointer"
                                 >
                                   <Checkbox
                                     checked={sectionTypes.includes(type)}
@@ -686,7 +690,7 @@ function UCCDiscoveryContent({
                                     </span>
                                   </div>
                                 </div>
-                                <div className="py-3 px-3 rounded-lg bg-black/5 dark:bg-raised mb-3">
+                                <div className="py-3 px-3 rounded-lg bg-raised mb-3">
                                   <div className="grid grid-cols-3 gap-2 text-sm w-full justify-items-center">
                                     {course.professor?.avgRating && course.professor.avgRating > 0 && (
                                       <div className="flex items-center gap-1">
@@ -703,7 +707,7 @@ function UCCDiscoveryContent({
                                     )}
                                     {course.professor?.percentAB && (
                                       <div className="text-text-muted">
-                                        <span className="font-medium text-emerald-500">{course.professor.percentAB.toFixed(0)}%</span> A/B
+                                        <span className="font-medium text-positive">{course.professor.percentAB.toFixed(0)}%</span> A/B
                                       </div>
                                     )}
                                   </div>
@@ -715,7 +719,7 @@ function UCCDiscoveryContent({
                                     {course.professor.tags.slice(0, 2).map((tag, tagIdx) => (
                                       <span
                                         key={tagIdx}
-                                        className="text-xs px-2 py-0.5 rounded-full bg-white/5 text-text-muted"
+                                        className="text-xs px-2 py-0.5 rounded-full bg-raised text-text-body"
                                       >
                                         {tag}
                                       </span>

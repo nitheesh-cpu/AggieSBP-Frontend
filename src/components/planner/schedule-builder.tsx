@@ -323,7 +323,7 @@ export function ScheduleBuilder({
       </div>
 
       {failed && (
-        <p className="text-sm text-red-600">Couldn&apos;t load sections. Try again in a moment.</p>
+        <p className="text-sm text-destructive">Couldn&apos;t load sections. Try again in a moment.</p>
       )}
       {result && result.termCode === term && <Results result={result} termCode={result.termCode} />}
     </div>
@@ -353,10 +353,10 @@ function ChipList({
           <button
             type="button"
             onClick={() => onRemove(code)}
-            className="text-text-muted hover:text-red-600"
+            className="-my-1 -ml-1 -mr-1.5 grid size-6 place-items-center rounded-full text-text-muted hover:bg-destructive/10 hover:text-destructive"
             aria-label={`${removeLabel} ${keyLabel(code)}`}
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </li>
       ))}
@@ -587,14 +587,14 @@ function WeekView({ schedule, color }: { schedule: Schedule; color: (code: strin
   const pct = (minutes: number) => ((minutes - startHour * 60) / span) * 100;
 
   return (
-    <div className="grid grid-cols-[2.5rem_repeat(5,minmax(0,1fr))] gap-px overflow-hidden rounded-md border border-border bg-border text-[10px]">
-      <div className="bg-white dark:bg-card" />
+    <div className="grid grid-cols-[2.5rem_repeat(5,minmax(0,1fr))] gap-px overflow-hidden rounded-md border border-border bg-border text-xs">
+      <div className="bg-card" />
       {WEEKDAYS.map((d) => (
-        <div key={d} className="bg-white py-1 text-center font-medium text-text-body dark:bg-card">
+        <div key={d} className="bg-card py-1 text-center font-medium text-text-body">
           {DAY_LABEL[d]}
         </div>
       ))}
-      <div className="relative h-56 bg-white dark:bg-card">
+      <div className="relative h-56 bg-card">
         {Array.from({ length: endHour - startHour + 1 }, (_, i) => (
           <div
             key={i}
@@ -606,7 +606,7 @@ function WeekView({ schedule, color }: { schedule: Schedule; color: (code: strin
         ))}
       </div>
       {WEEKDAYS.map((d) => (
-        <div key={d} className="relative h-56 bg-white dark:bg-card">
+        <div key={d} className="relative h-56 bg-card">
           {meetings
             .filter(({ m }) => m.days.includes(d))
             .map(({ s, m }, i) => (

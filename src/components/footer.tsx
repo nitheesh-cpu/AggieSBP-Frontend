@@ -42,7 +42,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
 
 export const Footer = () => {
   return (
-    <footer className="border-t-2 border-accent-gold/70 bg-maroon-deep text-white">
+    <footer className="border-t-2 border-accent-gold/70 bg-maroon-deep text-white [&_:focus-visible]:outline-accent-gold">
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 pt-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))] sm:px-6 md:flex-row md:justify-between">
         <div className="max-w-xs">
           <span className="text-[17px] font-medium leading-none text-white">

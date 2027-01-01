@@ -331,12 +331,12 @@ function InstructorLinkReview({
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <Tabs value={tab} onValueChange={changeTab}>
-          <TabsList className="h-auto w-full flex-wrap justify-start sm:w-fit">
+          <TabsList aria-label="Instructor link status" className="h-auto w-full flex-wrap justify-start sm:w-fit">
             {TABS.map(({ tab: value, label }) => (
               <TabsTrigger key={value} value={value} className="gap-1.5">
                 {label}
                 {value === "conflict" && conflicts > 0 ? (
-                  <span className="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white dark:bg-amber-400 dark:text-black">
+                  <span className="rounded-full bg-amber-100 px-1.5 text-xs font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
                     {conflicts.toLocaleString()}
                   </span>
                 ) : (
@@ -921,7 +921,7 @@ function CandidateRow({
       }`}
     >
       {/* Who */}
-      <div className={`min-w-0 space-y-1.5 ${isRejected ? "opacity-75" : ""}`}>
+      <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {aiReview && (
             <Badge
@@ -932,7 +932,7 @@ function CandidateRow({
             </Badge>
           )}
           {isLinked && (
-            <Badge className="bg-emerald-600 text-white dark:bg-emerald-500 dark:text-black">
+            <Badge variant="outline" className="border-emerald-600/40 text-emerald-800 dark:text-emerald-300">
               Linked
             </Badge>
           )}

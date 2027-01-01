@@ -107,7 +107,7 @@ export function WatchSectionButton({
         {signedIn ? label : `${label} (sign in)`}
       </Button>
       {state === "error" && message && (
-        <span className="text-xs text-red-700 dark:text-red-300">
+        <span className="text-xs text-destructive">
           {message}{" "}
           <Link
             href="/profile/alerts"

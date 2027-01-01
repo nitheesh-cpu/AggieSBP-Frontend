@@ -236,7 +236,7 @@ export function GlobalOmnibar({
         />
         <button
           type="submit"
-          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-accent px-3 text-sm font-medium text-accent-foreground transition-[background-color,transform] hover:-translate-y-px hover:bg-accent/90 active:translate-y-px motion-reduce:transform-none"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-accent px-3 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent/90"
         >
           <Search className="h-4 w-4" aria-hidden />
           Search
@@ -298,7 +298,7 @@ export function GlobalOmnibar({
           >
             {loading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />{" "}
+                <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />{" "}
                 Searching…
               </>
             ) : currentResponse?.incomplete ? (

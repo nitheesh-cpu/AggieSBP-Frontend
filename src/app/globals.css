@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("..");
 
 /* Configure dark mode for Tailwind CSS v4 */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -20,7 +20,7 @@
   /* Text roles (light) */
   --color-text-heading: #231815;
   --color-text-body: #5c4f4a;
-  --color-text-muted: #7f706b;
+  --color-text-muted: #6f615c;
 
   /* Brand */
   --color-accent-maroon: #500000;
@@ -42,15 +42,16 @@
   /* Legacy names used across pages, mapped onto the ramp */
   --color-button-primary: #500000;
   --color-button-primary-text: #ffffff;
+  --color-on-gold: #1d1305;
   --color-button-hover: #f1e9dd;
-  --color-accent-green: #16a34a;
+  --color-accent-green: #117536;
   --color-accent-blue: #3b82f6;
   --color-accent-yellow: #b45309;
   --color-accent-magenta: #be185d;
 
   /* Semantic */
-  --color-positive: #16a34a;
-  --color-negative: #dc2626;
+  --color-positive: #117536;
+  --color-negative: #b91c1c;
   --color-caution: #b45309;
 
   /* shadcn primitives, on the same ramp */
@@ -61,10 +62,11 @@
   --color-secondary: #f1e9dd;
   --color-secondary-foreground: #231815;
   --color-muted: #f1e9dd;
-  --color-muted-foreground: #7f706b;
+  --color-muted-foreground: #6f615c;
   --color-input: rgba(80, 30, 20, 0.18);
-  --color-ring: rgba(80, 0, 0, 0.45);
-  --color-destructive: #dc2626;
+  --color-ring: rgba(80, 0, 0, 0.75);
+  --color-destructive: #b91c1c;
+  --color-destructive-foreground: #ffffff;
   --color-popover: #fffdf9;
   --color-popover-foreground: #231815;
   --color-card-foreground: #231815;
@@ -190,7 +192,7 @@
   --color-accent-magenta: #f472b6;
 
   --color-positive: #4cc38a;
-  --color-negative: #e5484d;
+  --color-negative: #f0787b;
   --color-caution: #e8a54b;
 
   --color-background: #111113;
@@ -203,7 +205,8 @@
   --color-muted-foreground: #9b9ba5;
   --color-input: rgba(255, 255, 255, 0.14);
   --color-ring: rgba(255, 207, 63, 0.5);
-  --color-destructive: #e5484d;
+  --color-destructive: #f0787b;
+  --color-destructive-foreground: #21090a;
   --color-popover: #1b1b1f;
   --color-popover-foreground: #f4f4f5;
   --color-card-foreground: #f4f4f5;
@@ -265,6 +268,11 @@
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
+  }
+
+  /* The skip link focuses <main>; no ring around the whole page */
+  main[tabindex="-1"]:focus {
+    outline: none;
   }
 
   h1,

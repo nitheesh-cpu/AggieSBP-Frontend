@@ -300,3 +300,10 @@ Event names: `AnalyticsEvents` in `src/lib/analytics.ts`. The "why" for each eve
 **Looks like:** `untrackSection` swallows a 404, which hides a failed delete.
 **Actually:** the backend deletes by user and section and answers 404 only when there is no such watch, so the user already has what they asked for (another tab, the extension or the expired-term purge removed it first). Before 2026-12-12 the page kept the row and showed an error, and the button had no pending state, so one user sent 38 DELETEs in 25 s (2026-12-10 Umami review). Now a 404 removes the row and the button is disabled while its request runs. The 404 is still reported as an `api-error`, so reviews can see whether stale rows keep appearing; the cause of those 404s was not confirmed.
 **Where:** `src/lib/api.ts` (`untrackSection`), `src/app/profile/alerts/page.tsx`; the extension's alerts panel does the same.
+
+### G-051: `next dev` spawned runaway node.exe processes on Windows (2027-01-01)
+
+**Symptom:** starting the dev server (the parent `.claude/launch.json` `frontend-dev` entry) opened around 1,500 processes and froze the laptop.
+**Cause:** two things stacked. The launch entry runs `next dev frontend` from the parent repo root, and Tailwind 4's PostCSS plugin takes its scan base from `process.cwd()`, so it crawled the whole parent repo (about 128k backend files, the extension, scratch folders). Next 16.2's Turbopack runs PostCSS in child processes by default (`turbopackPluginRuntimeStrategy: "childProcesses"`), and on Windows each one also gets a `conhost.exe`.
+**Fix:** `globals.css` imports `tailwindcss` with `source("..")`, so the scan stays in `src/` whatever the cwd. `next.config.ts` sets `experimental.turbopackPluginRuntimeStrategy: "workerThreads"` in development only. Builds keep the default.
+**Don't:** remove `source("..")`, or launch dev from the parent without it. Not yet confirmed by a fresh dev run.

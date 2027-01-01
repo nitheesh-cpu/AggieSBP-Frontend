@@ -135,7 +135,22 @@ export type AnalyticsEvents = {
   // The old address's Home Screen app, redirected to /moved (D-053)
   "old-app-open": { platform: AppPlatform };
   "old-app-reinstall-click": { platform: AppPlatform };
+
+  // MCP setup page (/mcp). `pick` is choosing the app in the picker;
+  // `install` is a one-click deeplink that opens the app; `open` opens the
+  // app's connector settings; `copy` copies the URL, command or config.
+  "mcp-setup": { client: McpClient; method: "pick" | "install" | "open" | "copy" };
 };
+
+export type McpClient =
+  | "cursor"
+  | "vscode"
+  | "vscode-insiders"
+  | "lm-studio"
+  | "claude"
+  | "claude-code"
+  | "chatgpt"
+  | "other";
 
 export type AppPlatform = "ios" | "android" | "desktop";
 

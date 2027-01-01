@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
-import { MotionConfig, motion, useReducedMotion } from "motion/react";
+import { MotionConfig } from "motion/react";
 import { Navigation } from "@/components/navigation";
 import { PageBanner } from "@/components/page-banner";
 import { Footer } from "@/components/footer";
@@ -250,13 +250,10 @@ const sectionAttributeFilters = [
 
 function CoursesPageContent() {
   const searchParams = useSearchParams();
-  const shouldReduceMotion = useReducedMotion();
-  const [hasMounted, setHasMounted] = React.useState(false);
   const [courses, setCourses] = useState<Course[]>([]);
   const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [isLoadingAll, setIsLoadingAll] = useState(false);
   const [allCoursesLoaded, setAllCoursesLoaded] = useState(false);
-  const [filteredCourses, setFilteredCourses] = useState<Course[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -298,7 +295,6 @@ function CoursesPageContent() {
 
   // Toggle functions for filters
   const toggleQuickFilter = (filterId: string) => {
-    console.log("Toggling quick filter:", filterId);
     track("courses-filter", {
       filter: filterId,
       value: selectedQuickFilters.includes(filterId) ? "off" : "on",
@@ -307,13 +303,11 @@ function CoursesPageContent() {
       const newFilters = prev.includes(filterId)
         ? prev.filter((id) => id !== filterId)
         : [...prev, filterId];
-      console.log("New quick filters:", newFilters);
       return newFilters;
     });
   };
 
   const toggleSectionAttribute = (attributeId: string) => {
-    console.log("Toggling section attribute:", attributeId);
     track("courses-filter", {
       filter: `attribute:${attributeId}`,
       value: selectedSectionAttributes.includes(attributeId) ? "off" : "on",
@@ -322,7 +316,6 @@ function CoursesPageContent() {
       const newAttributes = prev.includes(attributeId)
         ? prev.filter((id) => id !== attributeId)
         : [...prev, attributeId];
-      console.log("New section attributes:", newAttributes);
       return newAttributes;
     });
   };
@@ -345,7 +338,6 @@ function CoursesPageContent() {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached && isCacheValid()) {
         const parsedCourses = JSON.parse(cached);
-        console.log("Loaded courses from cache:", parsedCourses.length);
         return parsedCourses;
       }
     } catch (error) {
@@ -361,7 +353,6 @@ function CoursesPageContent() {
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify(coursesData));
       localStorage.setItem(CACHE_TIMESTAMP_KEY, Date.now().toString());
-      console.log("Saved courses to cache:", coursesData.length);
     } catch (error) {
       console.error("Failed to save courses to cache:", error);
     }
@@ -393,7 +384,6 @@ function CoursesPageContent() {
         // Check cache first
         const cachedCourses = await loadCachedCourses();
         if (cachedCourses && cachedCourses.length > 30) {
-          console.log("Using cached courses");
           setCourses(cachedCourses);
           setAllCourses(cachedCourses);
           setAllCoursesLoaded(true);
@@ -402,16 +392,13 @@ function CoursesPageContent() {
         }
 
         // Load first 30 courses quickly
-        console.log("Loading first 30 courses...");
         const initialCourses = await getCourses({ limit: 30 });
         setCourses(initialCourses);
         setLoading(false);
 
         // Load all courses in background
         setIsLoadingAll(true);
-        console.log("Loading all courses in background...");
         const allCoursesData = await getCourses({ limit: 5000 });
-        console.log("Loaded all courses:", allCoursesData.length);
 
         // Update with all courses
         setCourses(allCoursesData);
@@ -605,8 +592,7 @@ function CoursesPageContent() {
     courses,
     allCourses,
     allCoursesLoaded,
-    searchTerm,
-    debouncedSearchTerm,
+    serverSearchMode,
     selectedDepartment,
     selectedDifficulty,
     minGpa,
@@ -634,11 +620,25 @@ function CoursesPageContent() {
       filteredAndSearchedCourses.length === 0,
   );
 
-  // Update filtered courses when dependencies change
+  const filteredCourses = filteredAndSearchedCourses;
+
+  // Back to the first page when the search, a filter or the sort changes.
+  // Keyed on the inputs, not on the array: the background load of the full
+  // catalog swaps the array without the user changing anything.
   useEffect(() => {
-    setFilteredCourses(filteredAndSearchedCourses);
-    setCurrentPage(1); // Reset to first page when filters change
-  }, [filteredAndSearchedCourses]);
+    setCurrentPage(1);
+  }, [
+    debouncedSearchTerm,
+    selectedDepartment,
+    selectedDifficulty,
+    minGpa,
+    maxGpa,
+    minRating,
+    maxRating,
+    selectedQuickFilters,
+    selectedSectionAttributes,
+    sortBy,
+  ]);
 
   const totalPages = Math.max(
     1,
@@ -650,6 +650,12 @@ function CoursesPageContent() {
     (currentPage - 1) * coursesPerPage,
     currentPage * coursesPerPage
   );
+
+  // Show whatever is loaded (the 30-course preview while the full catalog
+  // loads in the background). A server search in flight would show the
+  // previous query's results, so that case keeps the spinner.
+  const showCourseGrid =
+    paginatedCourses.length > 0 && !(isLoadingAll && serverSearchMode);
 
   const goToPage = (page: number) => {
     setCurrentPage(page);
@@ -676,268 +682,8 @@ function CoursesPageContent() {
     setMaxRating("");
   };
 
-  const getDepartmentColor = (deptName: string) => {
-    if (deptName === "All") return "bg-raised text-text-body";
-
-    const colorMap: { [key: string]: string } = {
-      // Accounting & Business
-      ACCT: "bg-raised text-text-body",
-      BUAD: "bg-raised text-text-body",
-      BUSN: "bg-raised text-text-body",
-      FINC: "bg-raised text-text-body",
-      FINP: "bg-raised text-text-body",
-      MGMT: "bg-raised text-text-body",
-      MKTG: "bg-raised text-text-body",
-      SCMT: "bg-raised text-text-body",
-      ECON: "bg-raised text-text-body",
-      IBUS: "bg-raised text-text-body",
-      ISTM: "bg-raised text-text-body",
-      IDIS: "bg-raised text-text-body",
-
-      // Engineering
-      CSCE: "bg-raised text-text-body",
-      ECEN: "bg-raised text-text-body",
-      MEEN: "bg-raised text-text-body",
-      CVEN: "bg-raised text-text-body",
-      CHEN: "bg-raised text-text-body",
-      AERO: "bg-raised text-text-body",
-      PETE: "bg-raised text-text-body",
-      NUEN: "bg-raised text-text-body",
-      BMEN: "bg-raised text-text-body",
-      ISEN: "bg-raised text-text-body",
-      OCEN: "bg-raised text-text-body",
-      ENGR: "bg-raised text-text-body",
-      BAEN: "bg-raised text-text-body",
-      EVEN: "bg-raised text-text-body",
-      MSEN: "bg-raised text-text-body",
-      AREN: "bg-raised text-text-body",
-      SENG: "bg-raised text-text-body",
-      SSEN: "bg-raised text-text-body",
-      CLEN: "bg-raised text-text-body",
-      ENDG: "bg-raised text-text-body",
-      ENDS: "bg-raised text-text-body",
-      ENTC: "bg-raised text-text-body",
-      ESET: "bg-raised text-text-body",
-      MMET: "bg-raised text-text-body",
-      MXET: "bg-raised text-text-body",
-      ITDE: "bg-raised text-text-body",
-      MTDE: "bg-raised text-text-body",
-      DAEN: "bg-raised text-text-body",
-
-      // Sciences
-      MATH: "bg-raised text-text-body",
-      STAT: "bg-raised text-text-body",
-      CHEM: "bg-raised text-text-body",
-      BIOL: "bg-raised text-text-body",
-      PHYS: "bg-raised text-text-body",
-      GEOL: "bg-raised text-text-body",
-      GEOG: "bg-raised text-text-body",
-      GEOS: "bg-raised text-text-body",
-      GEOP: "bg-raised text-text-body",
-      ASTR: "bg-raised text-text-body",
-      ATMO: "bg-raised text-text-body",
-      OCNG: "bg-raised text-text-body",
-      BICH: "bg-raised text-text-body",
-      GENE: "bg-raised text-text-body",
-      BIMS: "bg-raised text-text-body",
-      BIOT: "bg-raised text-text-body",
-      EEBL: "bg-raised text-text-body",
-      ECCB: "bg-raised text-text-body",
-      BESC: "bg-raised text-text-body",
-      ENSS: "bg-raised text-text-body",
-      WMHS: "bg-raised text-text-body",
-      ANLY: "bg-raised text-text-body",
-      MASC: "bg-raised text-text-body",
-
-      // Medical & Health
-      NURS: "bg-raised text-text-body",
-      HLTH: "bg-raised text-text-body",
-      HBEH: "bg-raised text-text-body",
-      KINE: "bg-raised text-text-body",
-      ATTR: "bg-raised text-text-body",
-      NUTR: "bg-raised text-text-body",
-      PHAR: "bg-raised text-text-body",
-      PHSC: "bg-raised text-text-body",
-      MPHY: "bg-raised text-text-body",
-      MSCI: "bg-raised text-text-body",
-      MCMD: "bg-raised text-text-body",
-      PHLT: "bg-raised text-text-body",
-      PHEB: "bg-raised text-text-body",
-      PHEO: "bg-raised text-text-body",
-      PHPM: "bg-raised text-text-body",
-      SOPH: "bg-raised text-text-body",
-      HCPI: "bg-raised text-text-body",
-      EDHP: "bg-raised text-text-body",
-      IBST: "bg-raised text-text-body",
-      FIVS: "bg-raised text-text-body",
-      FORS: "bg-raised text-text-body",
-      NRSC: "bg-raised text-text-body",
-      NEXT: "bg-raised text-text-body",
-      PBSI: "bg-raised text-text-body",
-
-      // Dental
-      AEGD: "bg-raised text-text-body",
-      ENDO: "bg-raised text-text-body",
-      ORTH: "bg-raised text-text-body",
-      PEDD: "bg-raised text-text-body",
-      PERI: "bg-raised text-text-body",
-      PROS: "bg-raised text-text-body",
-      OMFP: "bg-raised text-text-body",
-      OMFR: "bg-raised text-text-body",
-      OMFS: "bg-raised text-text-body",
-      OBIO: "bg-raised text-text-body",
-      DDHS: "bg-raised text-text-body",
-      DPHS: "bg-raised text-text-body",
-
-      // Veterinary
-      VIBS: "bg-raised text-text-body",
-      VLCS: "bg-raised text-text-body",
-      VSCS: "bg-raised text-text-body",
-      VMID: "bg-raised text-text-body",
-      VPAR: "bg-raised text-text-body",
-      VPAT: "bg-raised text-text-body",
-      VTMI: "bg-raised text-text-body",
-      VTPB: "bg-raised text-text-body",
-      VTPP: "bg-raised text-text-body",
-
-      // Agriculture & Life Sciences
-      AGEC: "bg-raised text-text-body",
-      AGLS: "bg-raised text-text-body",
-      AGSC: "bg-raised text-text-body",
-      AGSM: "bg-raised text-text-body",
-      ANSC: "bg-raised text-text-body",
-      HORT: "bg-raised text-text-body",
-      POSC: "bg-raised text-text-body",
-      RWFM: "bg-raised text-text-body",
-      SCSC: "bg-raised text-text-body",
-      FSTC: "bg-raised text-text-body",
-      CULN: "bg-raised text-text-body",
-      MEPS: "bg-raised text-text-body",
-      PLPA: "bg-raised text-text-body",
-      ENTO: "bg-raised text-text-body",
-      ALEC: "bg-raised text-text-body",
-      ALED: "bg-raised text-text-body",
-      AGCJ: "bg-raised text-text-body",
-
-      // Liberal Arts & Humanities
-      ENGL: "bg-raised text-text-body",
-      HIST: "bg-raised text-text-body",
-      PHIL: "bg-raised text-text-body",
-      SPAN: "bg-raised text-text-body",
-      FREN: "bg-raised text-text-body",
-      GERM: "bg-raised text-text-body",
-      CHIN: "bg-raised text-text-body",
-      JAPN: "bg-raised text-text-body",
-      ARAB: "bg-raised text-text-body",
-      ITAL: "bg-raised text-text-body",
-      RUSS: "bg-raised text-text-body",
-      MODL: "bg-raised text-text-body",
-      CLAS: "bg-raised text-text-body",
-      RELS: "bg-raised text-text-body",
-      AFST: "bg-raised text-text-body",
-      ASIA: "bg-raised text-text-body",
-      HISP: "bg-raised text-text-body",
-      WGST: "bg-raised text-text-body",
-      DHUM: "bg-raised text-text-body",
-
-      // Social Sciences
-      POLS: "bg-raised text-text-body",
-      SOCI: "bg-raised text-text-body",
-      ANTH: "bg-raised text-text-body",
-      CPSY: "bg-raised text-text-body",
-      EPSY: "bg-raised text-text-body",
-      SPSY: "bg-raised text-text-body",
-      GLST: "bg-raised text-text-body",
-      INTA: "bg-raised text-text-body",
-
-      // Fine Arts
-      ARTS: "bg-raised text-text-body",
-      MUSC: "bg-raised text-text-body",
-      THEA: "bg-raised text-text-body",
-      DCED: "bg-raised text-text-body",
-      PVFA: "bg-raised text-text-body",
-      VIST: "bg-raised text-text-body",
-      VIZA: "bg-raised text-text-body",
-      PERF: "bg-raised text-text-body",
-      MSTC: "bg-raised text-text-body",
-      FILM: "bg-raised text-text-body",
-
-      // Architecture & Planning
-      ARCH: "bg-raised text-text-body",
-      CARC: "bg-raised text-text-body",
-      LAND: "bg-raised text-text-body",
-      PLAN: "bg-raised text-text-body",
-      URPN: "bg-raised text-text-body",
-      URSC: "bg-raised text-text-body",
-      COSC: "bg-raised text-text-body",
-      LDEV: "bg-raised text-text-body",
-
-      // Education
-      EDCI: "bg-raised text-text-body",
-      EDAD: "bg-raised text-text-body",
-      TEED: "bg-raised text-text-body",
-      SPED: "bg-raised text-text-body",
-      RDNG: "bg-raised text-text-body",
-      LDTC: "bg-raised text-text-body",
-      EHRD: "bg-raised text-text-body",
-      CEHD: "bg-raised text-text-body",
-      BEFB: "bg-raised text-text-body",
-      BESL: "bg-raised text-text-body",
-      MEFB: "bg-raised text-text-body",
-      SEFB: "bg-raised text-text-body",
-      TEFB: "bg-raised text-text-body",
-      ECDE: "bg-raised text-text-body",
-
-      // Communication & Journalism
-      COMM: "bg-raised text-text-body",
-      JOUR: "bg-raised text-text-body",
-
-      // Military & Defense
-      MLSC: "bg-raised text-text-body",
-      AERS: "bg-raised text-text-body",
-      NVSC: "bg-raised text-text-body",
-      SOMS: "bg-raised text-text-body",
-
-      // Law & Government
-      LAW: "bg-raised text-text-body",
-      BUSH: "bg-raised text-text-body",
-      PSAA: "bg-raised text-text-body",
-
-      // Recreation & Tourism
-      RPTS: "bg-raised text-text-body",
-      HMGT: "bg-raised text-text-body",
-      SPMT: "bg-raised text-text-body",
-
-      // Technology & Information Systems
-      TCMG: "bg-raised text-text-body",
-      TCMT: "bg-raised text-text-body",
-      ITSV: "bg-raised text-text-body",
-
-      // Energy
-      ENGY: "bg-raised text-text-body",
-
-      // Economics & Finance
-      ECMT: "bg-raised text-text-body",
-
-      // General/Administrative
-      ARSC: "bg-raised text-text-muted",
-      HONR: "bg-raised text-text-body",
-      UGST: "bg-raised text-text-body",
-      FYEX: "bg-raised text-text-body",
-      SYEX: "bg-raised text-text-body",
-      ASCC: "bg-raised text-text-body",
-      INST: "bg-raised text-text-body",
-      SABR: "bg-raised text-text-body",
-      NSEB: "bg-raised text-text-body",
-      TAMU: "bg-maroon-100 text-maroon-600",
-    };
-
-    const deptCode = deptName.split(" - ")[0];
-    return colorMap[deptCode] || "bg-raised text-text-body";
-  };
-
   // Get statistics from departments_info API
-  const avgGPA = departments?.summary.overall_avg_gpa || 0;
+  const avgGPA = departments?.summary.overall_avg_gpa ?? null;
   const totalCoursesCount = departments?.summary.total_courses || 0;
   const totalProfessors = departments?.summary.total_professors || 0;
   const totalDepartments = departments?.summary.total_departments || 0;
@@ -961,11 +707,6 @@ function CoursesPageContent() {
     "ANSC - Animal Science",
   ];
   const departmentNames = ["All", ...topDepartments];
-
-  // Ensure we only run "initial" enter animations once per mount.
-  React.useEffect(() => {
-    setHasMounted(true);
-  }, []);
 
   // Show initial loading screen only for initial page load
   if (loading) {
@@ -1036,12 +777,12 @@ function CoursesPageContent() {
           {/* Error Message */}
           {error && (
             <div className="max-w-7xl mx-auto px-6 mb-8">
-              <Card className="p-8 rounded-2xl shadow-none bg-red-50 border border-red-200">
+              <Card role="alert" className="p-8 rounded-2xl shadow-none border-border bg-card">
                 <div className="text-center">
-                  <div className="text-red-700 font-medium mb-2">
+                  <div className="text-text-heading font-medium mb-2">
                     Error loading courses
                   </div>
-                  <div className="text-sm text-red-700">{error}</div>
+                  <div className="text-sm text-text-body">{error}</div>
                 </div>
               </Card>
             </div>
@@ -1187,45 +928,36 @@ function CoursesPageContent() {
 
           {/* Courses Grid */}
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            {isLoadingAll ? (
+            <p role="status" className="sr-only">
+              {!showCourseGrid && isLoadingAll
+                ? "Loading courses"
+                : showCourseGrid && isLoadingAll
+                  ? `Showing the first ${filteredCourses.length.toLocaleString()} courses. Loading all courses.`
+                  : !error && `${filteredCourses.length.toLocaleString()} courses found. Page ${currentPage} of ${Math.max(totalPages, 1)}.`}
+            </p>
+            {!showCourseGrid && isLoadingAll ? (
               <div className="text-center py-12">
                 <Loader2 strokeWidth={1.5} className="h-6 w-6 animate-spin mx-auto mb-3 text-text-muted" />
                 <div className="text-sm text-text-body">Loading courses</div>
               </div>
             ) : (
-              <motion.div
-                key={`${currentPage}-${searchTerm}-${selectedDepartment}-${sortBy}`}
-                className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4 xl:grid-cols-3"
-                initial={
-                  shouldReduceMotion ? false : hasMounted ? false : "hidden"
-                }
-                animate="visible"
-                variants={{
-                  hidden: { opacity: 1 },
-                  visible: {
-                    opacity: 1,
-                    transition: { staggerChildren: 0.04 },
-                  },
-                }}
-                layout
-              >
+              <>
+              {isLoadingAll && (
+                <p aria-hidden className="mb-3 flex items-center gap-2 text-sm text-text-muted">
+                  <Loader2 strokeWidth={1.5} className="h-4 w-4 animate-spin" aria-hidden />
+                  Loading all courses
+                </p>
+              )}
+              <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4 xl:grid-cols-3">
                 {paginatedCourses.map((course, i) => (
-                  <motion.div
-                    key={course.id}
-                    layout
-                    variants={{
-                      hidden: { opacity: 0, y: 20 },
-                      visible: { opacity: 1, y: 0 },
-                    }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  >
+                  <div key={course.id} className="min-w-0">
                     <Card className="group relative h-full gap-0 overflow-hidden border-border bg-card p-0 shadow-none transition-colors duration-150 hover:border-maroon-edge">
                       {/* Header: the course, its department and how its professors rate */}
                       <div className="flex items-start justify-between gap-3 px-5 pt-5">
                         <div className="min-w-0">
-                          <h3 className="font-mono text-lg font-medium leading-6 text-text-heading">
+                          <h2 className="font-mono text-lg font-medium leading-6 text-text-heading">
                             {course.code}
-                          </h3>
+                          </h2>
                           <p
                             className="mt-0.5 truncate text-xs text-text-muted"
                             title={course.department.name}
@@ -1242,7 +974,7 @@ function CoursesPageContent() {
                               {course.rating.toFixed(1)}
                               <span className="text-xs text-text-muted">/5</span>
                             </span>
-                            <span className="text-[11px] text-text-muted">prof rating</span>
+                            <span className="text-xs text-text-muted">prof rating</span>
                           </div>
                         )}
                       </div>
@@ -1276,6 +1008,7 @@ function CoursesPageContent() {
                             <span title="Sections in the latest College Station term">
                               {" · "}
                               {course.sections} {course.sections === 1 ? "section" : "sections"}
+                              <span className="sr-only"> in the latest College Station term</span>
                             </span>
                           )}
                         </p>
@@ -1283,6 +1016,7 @@ function CoursesPageContent() {
                         <div className="mt-auto border-t border-border pt-3">
                             <Link
                               href={`/course/${course.code.replace(/\s+/g, "")}`}
+                              aria-label={`View details for ${course.code}`}
                               onClick={() => {
                                 if (debouncedSearchTerm.trim()) {
                                   track("search-pick", {
@@ -1299,14 +1033,15 @@ function CoursesPageContent() {
                         </div>
                       </CardContent>
                     </Card>
-                  </motion.div>
+                  </div>
                 ))}
-              </motion.div>
+              </div>
+              </>
             )}
 
             {/* Pagination */}
-            {!isLoadingAll && totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 flex-wrap">
+            {showCourseGrid && totalPages > 1 && (
+              <nav aria-label="Course results pages" className="flex items-center justify-center gap-2 flex-wrap">
                 <Button
                   variant="outline"
                   size="sm"
@@ -1318,7 +1053,7 @@ function CoursesPageContent() {
                   Previous
                 </Button>
 
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center justify-center gap-1">
                   {/* Smart pagination logic */}
                   {(() => {
                     const maxVisible = 7; // Maximum number of page buttons to show
@@ -1344,6 +1079,7 @@ function CoursesPageContent() {
                           variant="outline"
                           size="sm"
                           onClick={() => goToPage(1)}
+                          aria-label="Page 1"
                           className="border-border bg-canvas text-text-body hover:bg-button-hover dark:bg-card dark:hover:bg-raised"
                         >
                           1
@@ -1369,6 +1105,8 @@ function CoursesPageContent() {
                           variant={currentPage === page ? "default" : "outline"}
                           size="sm"
                           onClick={() => goToPage(page)}
+                          aria-label={`Page ${page}`}
+                          aria-current={currentPage === page ? "page" : undefined}
                           className={
                             currentPage === page
                               ? "bg-maroon-band text-on-maroon"
@@ -1398,6 +1136,7 @@ function CoursesPageContent() {
                           variant="outline"
                           size="sm"
                           onClick={() => goToPage(totalPages)}
+                          aria-label={`Page ${totalPages}`}
                           className="border-border bg-canvas text-text-body hover:bg-button-hover dark:bg-card dark:hover:bg-raised"
                         >
                           {totalPages}
@@ -1425,15 +1164,15 @@ function CoursesPageContent() {
                   Page {currentPage} of {totalPages} (
                   {filteredCourses.length.toLocaleString()} courses)
                 </div>
-              </div>
+              </nav>
             )}
 
-            {!isLoadingAll && filteredCourses.length === 0 && (
+            {!error && !isLoadingAll && filteredCourses.length === 0 && (
               <div className="text-center py-16">
                 <Search strokeWidth={1.5} className="w-6 h-6 text-text-muted mx-auto mb-3" aria-hidden />
-                <h3 className="text-2xl font-medium text-text-heading mb-2">
+                <h2 className="text-2xl font-medium text-text-heading mb-2">
                   No courses found
-                </h3>
+                </h2>
                 {activeFilterCount > 0 ? (
                   <>
                     <p className="text-text-body">
@@ -1468,7 +1207,7 @@ function CoursesPageContent() {
               <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[
                   { label: "Courses with grade data", value: totalCoursesCount.toLocaleString("en-US") },
-                  { label: "Avg. department GPA", value: avgGPA.toFixed(2) },
+                  { label: "Avg. department GPA", value: avgGPA != null ? avgGPA.toFixed(2) : "—" },
                   { label: "Professor counts across departments", value: totalProfessors.toLocaleString("en-US") },
                   { label: "Departments in directory", value: totalDepartments.toLocaleString("en-US") },
                 ].map(({ label, value }) => (

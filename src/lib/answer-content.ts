@@ -12,6 +12,7 @@ import {
   courseCanonicalPath,
   departmentCanonicalPath,
   formatCourseCode,
+  mainCourses,
   professorCanonicalPath,
 } from "./seo-metadata.ts";
 
@@ -132,13 +133,81 @@ function prerequisiteText(prereqs: CourseDetail["prerequisites"]): string | null
   return clean || null;
 }
 
+/** "CSCE 314" or "csce314" -> "CSCE"; null when no subject prefix exists. */
+export function courseSubjectCode(code: string): string | null {
+  const formatted = formatCourseCode(code);
+  const match = formatted.match(/^([A-Z]+)\s+\d+[A-Z]?$/);
+  return match ? match[1] : null;
+}
+
+/**
+ * Self-contained factual GPA statement for a course page (D-056).
+ * Returns null when the course has no official grade data (D-012).
+ */
+export function courseGpaSummary(
+  course: Pick<CourseDetail, "code" | "avgGPA" | "gpaScope" | "gpaLastYear">,
+): string | null {
+  if (typeof course.avgGPA !== "number" || !Number.isFinite(course.avgGPA) || course.avgGPA < 0) {
+    return null;
+  }
+  const code = formatCourseCode(course.code);
+  const scope =
+    course.gpaScope === "all"
+      ? course.gpaLastYear
+        ? ` (all semesters through ${course.gpaLastYear})`
+        : " (all semesters on record)"
+      : " (last 4 semesters)";
+  return `The average GPA for ${code} at Texas A&M is ${course.avgGPA.toFixed(2)}${scope}.`;
+}
+
+/**
+ * Self-contained factual summary for a professor page (D-056).
+ * Uses only real rating/review/course fields from the API (D-012).
+ */
+export function professorAnswerSummary(
+  professor: Pick<
+    ProfessorDetail,
+    "name" | "overall_rating" | "total_reviews" | "would_take_again_percent" | "courses"
+  >,
+): string | null {
+  const name = (professor.name ?? "").replace(/\s+/g, " ").trim();
+  if (!name) return null;
+  const reviews = professor.total_reviews ?? 0;
+  const courses = mainCourses(professor);
+  const parts: string[] = [];
+
+  if (typeof professor.overall_rating === "number" && Number.isFinite(professor.overall_rating) && reviews > 0) {
+    const reviewLabel = `${reviews.toLocaleString("en-US")} student ${reviews === 1 ? "review" : "reviews"}`;
+    const takeAgain =
+      typeof professor.would_take_again_percent === "number" &&
+      Number.isFinite(professor.would_take_again_percent)
+        ? `, with ${Math.round(professor.would_take_again_percent)}% saying they would take again`
+        : "";
+    parts.push(`${name} is rated ${professor.overall_rating.toFixed(1)}/5 at Texas A&M from ${reviewLabel}${takeAgain}.`);
+  } else if (reviews > 0) {
+    const reviewLabel = `${reviews.toLocaleString("en-US")} student ${reviews === 1 ? "review" : "reviews"}`;
+    parts.push(`${name} has ${reviewLabel} at Texas A&M.`);
+  }
+
+  if (courses.length > 0) {
+    const list =
+      courses.length === 1
+        ? courses[0]
+        : `${courses.slice(0, -1).join(", ")} and ${courses[courses.length - 1]}`;
+    parts.push(parts.length > 0 ? `Teaches ${list}.` : `${name} teaches ${list} at Texas A&M.`);
+  }
+
+  return parts.length > 0 ? parts.join(" ") : null;
+}
+
 /**
  * Course and BreadcrumbList JSON-LD for a course page. No ratings in the
  * markup: they come from another site, and Google's review snippet rules
  * forbid marking up reviews collected elsewhere.
  */
 export function courseJsonLd(
-  course: Pick<CourseDetail, "code" | "name" | "description" | "credits" | "prerequisites">,
+  course: Pick<CourseDetail, "code" | "name" | "description" | "credits" | "prerequisites"> &
+    Partial<Pick<CourseDetail, "avgGPA">>,
   siteUrl: string,
 ) {
   const code = formatCourseCode(course.code);
@@ -146,6 +215,9 @@ export function courseJsonLd(
   const url = `${siteUrl}${courseCanonicalPath(course)}`;
   const description = (course.description ?? "").replace(/\s+/g, " ").trim();
   const prerequisites = prerequisiteText(course.prerequisites);
+  const subject = courseSubjectCode(course.code);
+  const hasPublishedDepartment =
+    !!subject && typeof course.avgGPA === "number" && Number.isFinite(course.avgGPA) && course.avgGPA >= 0;
 
   const courseLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -168,11 +240,23 @@ export function courseJsonLd(
   const breadcrumbs = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "AggieSB+", item: siteUrl },
-      { "@type": "ListItem", position: 2, name: "Courses", item: `${siteUrl}/courses` },
-      { "@type": "ListItem", position: 3, name: code, item: url },
-    ],
+    itemListElement: hasPublishedDepartment
+      ? [
+          { "@type": "ListItem", position: 1, name: "AggieSB+", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: "Departments", item: `${siteUrl}/departments` },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: subject,
+            item: `${siteUrl}${departmentCanonicalPath(subject)}`,
+          },
+          { "@type": "ListItem", position: 4, name: code, item: url },
+        ]
+      : [
+          { "@type": "ListItem", position: 1, name: "AggieSB+", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: "Courses", item: `${siteUrl}/courses` },
+          { "@type": "ListItem", position: 3, name: code, item: url },
+        ],
   };
 
   return [courseLd, breadcrumbs];

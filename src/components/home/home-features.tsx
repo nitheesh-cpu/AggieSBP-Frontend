@@ -39,7 +39,7 @@ export function ExtensionButton({
   className?: string;
 }) {
   const classes = cn(
-    "inline-flex h-11 items-center gap-2 rounded-lg bg-accent-gold px-5 text-sm font-medium text-[#1d1305] transition-[background-color,transform] duration-150 hover:bg-accent-gold/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-gold active:translate-y-px",
+    "inline-flex h-11 items-center gap-2 rounded-lg bg-accent-gold px-5 text-sm font-medium text-on-gold transition-[background-color,transform] duration-150 hover:bg-accent-gold/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-gold active:translate-y-px",
     className,
   );
 
@@ -67,7 +67,7 @@ export function ExtensionButton({
     >
       <Icon className="h-4 w-4" strokeWidth={2} aria-hidden />
       {link.label}
-      <span className="font-normal text-[#1d1305]/65">· Free</span>
+      <span className="font-normal text-on-gold/65">· Free</span>
       <span className="sr-only">(opens the extension store)</span>
     </a>
   );
@@ -248,7 +248,7 @@ function ExtensionPreview() {
                           {prof.name}
                         </span>
                         {prof.overallRating != null && (
-                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-accent-gold px-1.5 py-0.5 font-mono text-[11px] leading-none text-[#1d1305]">
+                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-accent-gold px-1.5 py-0.5 font-mono text-[11px] leading-none text-on-gold">
                             <Star
                               className="h-2.5 w-2.5 fill-current"
                               aria-hidden
@@ -359,7 +359,7 @@ export function SeatAlertsFeature() {
           <div className="w-full max-w-sm">
             <div className="rounded-2xl border border-border bg-card p-4 shadow-lg">
               <div className="flex items-center gap-2 text-[11px] text-text-muted">
-                <span className="grid h-5 w-5 place-items-center rounded bg-accent-gold text-[#1d1305]">
+                <span className="grid h-5 w-5 place-items-center rounded bg-accent-gold text-on-gold">
                   <BellRing className="h-3 w-3" strokeWidth={2.25} />
                 </span>
                 AggieSB+
@@ -392,7 +392,7 @@ function RankedGraphic() {
           <span className="h-2 w-14 shrink-0 rounded-full bg-border-strong/60" />
           <span className="h-2 flex-1 overflow-hidden rounded-full bg-raised">
             <span
-              className="block h-full rounded-full bg-positive transition-[width] duration-300 ease-out group-hover:w-full"
+              className="block h-full rounded-full bg-positive"
               style={{ width: `${width}%` }}
             />
           </span>

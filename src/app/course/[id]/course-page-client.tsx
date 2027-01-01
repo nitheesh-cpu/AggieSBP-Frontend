@@ -59,8 +59,8 @@ import { ProfessorComparisonWidget } from "@/components/professor-comparison-wid
 import { professorNamesMatch } from "@/lib/name-matching";
 import { getSyllabusUrl } from "@/lib/syllabus";
 import { track } from "@/lib/analytics";
-import { topRatedProfessors } from "@/lib/answer-content";
-import { professorCanonicalPath } from "@/lib/seo-metadata";
+import { courseGpaSummary, courseSubjectCode, topRatedProfessors } from "@/lib/answer-content";
+import { departmentCanonicalPath, professorCanonicalPath } from "@/lib/seo-metadata";
 import { useTrackInView } from "@/lib/analytics-hooks";
 import {
   ReviewStatsRow,
@@ -76,8 +76,11 @@ import {
  */
 function CourseAnswerLine({ course }: { course: CourseDetail }) {
   const top = topRatedProfessors(course);
+  const gpaSummary = courseGpaSummary(course);
+  const subject = gpaSummary ? courseSubjectCode(course.code) : null;
   return (
     <p className="mb-4 max-w-4xl text-sm leading-6 text-text-body">
+      {gpaSummary && <>{gpaSummary} </>}
       {top.length > 0 && (
         <>
           Highest rated by students in {course.code}:{" "}
@@ -97,6 +100,18 @@ function CourseAnswerLine({ course }: { course: CourseDetail }) {
               ({p.rating.toFixed(1)}/5, {p.reviews} reviews)
             </React.Fragment>
           ))}
+          .{" "}
+        </>
+      )}
+      {subject && (
+        <>
+          See all{" "}
+          <Link
+            href={departmentCanonicalPath(subject)}
+            className="text-text-heading underline decoration-border-strong underline-offset-4 hover:decoration-current"
+          >
+            {subject} courses
+          </Link>
           .{" "}
         </>
       )}
@@ -579,6 +594,7 @@ export default function CoursePageClient({
   // Professor comparison context
   const {
     addProfessor,
+    removeProfessor,
     isSelected: isProfessorSelected,
     canAddMore: canAddMoreProfessors,
   } = useProfessorComparison();
@@ -818,6 +834,7 @@ export default function CoursePageClient({
 
                   {/* Add to Comparison Button */}
                   <Button
+                    aria-pressed={isSelected(courseData.code)}
                     variant={
                       isSelected(courseData.code) ? "default" : "outline"
                     }
@@ -953,9 +970,9 @@ export default function CoursePageClient({
               {/* Main Content */}
               <div className="lg:col-span-2 space-y-6">
                 <Card className="p-6 rounded-2xl shadow-none bg-card border-border">
-                  <h3 className="text-xl font-medium text-text-heading">
+                  <h2 className="text-xl font-medium text-text-heading">
                     Course information
-                  </h3>
+                  </h2>
                   <div className="space-y-4">
                     <div>
                       <span className="text-xs font-medium text-body">
@@ -1053,7 +1070,7 @@ export default function CoursePageClient({
                                                           variant="outline"
                                                           className={`text-xs px-2 py-1 font-medium rounded-full transition-colors cursor-pointer ${
                                                             isAlsoCoreq
-                                                              ? "border-green-500 text-green-800 bg-green-200 dark:border-green-400 dark:text-green-200 dark:bg-green-600/40"
+                                                              ? "border-positive/50 bg-positive/10 text-text-heading"
                                                               : "border-border text-text-body bg-canvas/70 hover:bg-raised hover:text-text-heading dark:bg-card"
                                                           }`}
                                                           title={
@@ -1100,7 +1117,7 @@ export default function CoursePageClient({
                                                   variant="outline"
                                                   className={`text-xs px-2 py-1 font-medium rounded-full transition-colors cursor-pointer ${
                                                     isAlsoCoreq
-                                                      ? "border-green-500 text-green-800 bg-green-200 dark:border-green-400 dark:text-green-200 dark:bg-green-600/40"
+                                                      ? "border-positive/50 bg-positive/10 text-text-heading"
                                                       : "border-border text-text-body bg-canvas/70 hover:bg-raised hover:text-text-heading dark:bg-card"
                                                   }`}
                                                   title={
@@ -1123,8 +1140,8 @@ export default function CoursePageClient({
                                       )}
                                 </div>
                                 {hasOverlap && (
-                                  <div className="mt-3 p-2.5 rounded-lg bg-green-100 dark:bg-green-600/30 border border-green-300 dark:border-green-500/50">
-                                    <p className="text-xs text-green-800 dark:text-green-200 flex items-center gap-2">
+                                  <div className="mt-3 p-2.5 rounded-lg bg-positive/10 border border-positive/50">
+                                    <p className="text-xs text-text-heading flex items-center gap-2">
                                       <span className="text-sm">⟷</span>
                                       <span>
                                         <strong>Green courses</strong> can be
@@ -1219,11 +1236,11 @@ export default function CoursePageClient({
                                         >
                                           <Badge
                                             variant="outline"
-                                            className={`text-xs px-2 py-1 font-medium rounded-full transition-colors cursor-pointer ${
+                                            className={
                                               isAlsoPrereq
-                                                ? "border-green-500 text-green-800 bg-green-200 dark:border-green-400 dark:text-green-200 dark:bg-green-600/40"
-                                                : "border-orange-300 text-orange-700 bg-orange-50 dark:border-orange-500/30 dark:text-orange-400 dark:bg-orange-500/10"
-                                            }`}
+                                                ? "text-xs px-2 py-1 font-medium rounded-full transition-colors cursor-pointer border-positive/50 bg-positive/10 text-text-heading"
+                                                : "code-tag cursor-pointer transition-colors hover:text-text-heading"
+                                            }
                                             title={
                                               isAlsoPrereq
                                                 ? "Can be taken before OR concurrently"
@@ -1260,13 +1277,10 @@ export default function CoursePageClient({
                                   href={`/course/${crossList.replace(/\s+/g, "")}`}
                                   onClick={() => track("course-link", { kind: "cross-list" })}
                                 >
-                                  <Badge
-                                    variant="outline"
-                                    className="text-xs border-purple-300 text-purple-700 bg-purple-50 dark:border-purple-500/30 dark:text-purple-400 dark:bg-purple-500/10 px-2 py-1 font-medium rounded-full transition-colors cursor-pointer hover:bg-purple-100 dark:hover:bg-purple-500/20"
-                                  >
-                                    <LinkIcon className="w-3 h-3 mr-1" />
+                                  <span className="code-tag cursor-pointer gap-1">
+                                    <LinkIcon className="w-3 h-3" aria-hidden />
                                     {crossList}
-                                  </Badge>
+                                  </span>
                                 </Link>
                               )
                             )}
@@ -1314,9 +1328,9 @@ export default function CoursePageClient({
                     aria-busy="true"
                     className="p-4 rounded-2xl shadow-none bg-card border-border"
                   >
-                    <h3 className="text-xl font-medium text-text-heading">
+                    <h2 className="text-xl font-medium text-text-heading">
                       Sections in {shortTermName(terms.find((t) => t.termCode === selectedTerm)) || selectedTerm}
-                    </h3>
+                    </h2>
                     <p className="text-sm text-text-body">Checking this term&apos;s sections…</p>
                   </Card>
                 )}
@@ -1324,9 +1338,9 @@ export default function CoursePageClient({
                 {/* Sections for the chosen term, with seat alerts */}
                 {selectedTerm && !loadingTermData && (
                   <Card ref={sectionsRef} className="p-4 rounded-2xl shadow-none bg-card border-border">
-                    <h3 className="text-xl font-medium text-text-heading">
+                    <h2 className="text-xl font-medium text-text-heading">
                       Sections in {shortTermName(terms.find((t) => t.termCode === selectedTerm)) || selectedTerm}
-                    </h3>
+                    </h2>
                     {sections.length === 0 ? (
                       <p className="text-sm text-text-body">
                         {courseData.code}{" "}isn&apos;t offered in this term. Pick another
@@ -1451,9 +1465,9 @@ export default function CoursePageClient({
                 {/* Professors Section */}
                 <Card ref={professorsRef} className="p-4 rounded-2xl shadow-none bg-card border-border">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                    <h3 className="text-xl font-medium text-text-heading">
+                    <h2 className="text-xl font-medium text-text-heading">
                       Professors
-                    </h3>
+                    </h2>
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
                       {loadingTermData && (
                         <div className="text-xs text-text-body">
@@ -1461,22 +1475,20 @@ export default function CoursePageClient({
                         </div>
                       )}
                       {(displayedProfessors || []).length >= 2 && (
-                        <Link
-                          href="/compare?tab=professors"
-                          className="w-full sm:w-auto"
+                        <Button
+                          asChild
+                          size="sm"
+                          variant="outline"
+                          className="flex items-center gap-2 w-full sm:w-auto"
                         >
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="flex items-center gap-2 w-full sm:w-auto"
-                          >
+                          <Link href="/compare?tab=professors">
                             <BarChart3 strokeWidth={1.5} className="w-4 h-4" />
                             <span className="hidden sm:inline">
                               Compare professors
                             </span>
                             <span className="sm:hidden">Compare</span>
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       )}
                       <div className="font-mono text-xs text-text-muted">
                         {displayedProfessors?.length || 0}{" "}
@@ -1496,9 +1508,9 @@ export default function CoursePageClient({
                           <div className="flex gap-4">
                             {/* Left side: Name and AI Summary header */}
                             <div className="flex-1 min-w-0">
-                              <h4 className="text-md font-medium text-text-heading mb-1">
+                              <h3 className="text-md font-medium text-text-heading mb-1">
                                 {prof.name}
-                              </h4>
+                              </h3>
                               {!historyProfessorKeys.has(
                                 (prof.id || prof.name) as string,
                               ) && !prof.gradeDistribution && (
@@ -1610,9 +1622,9 @@ export default function CoursePageClient({
 
                                 return (
                                   <div className="flex flex-wrap items-center gap-2 mt-1">
-                                    <h5 className="text-xs font-medium text-heading">
+                                    <h4 className="text-xs font-medium text-heading">
                                       Summary
-                                    </h5>
+                                    </h4>
                                     <span className="text-xs text-text-body">
                                       from{" "}
                                       {active?.reviewCount ??
@@ -1623,6 +1635,7 @@ export default function CoursePageClient({
                                     </span>
                                     {options.length > 1 && (
                                       <select
+                                        aria-label={`Summary source for ${prof.name}`}
                                         className="ml-auto text-xs border border-border bg-canvas/70 rounded-full px-2 py-1 dark:bg-card dark:text-text-body"
                                         value={selected}
                                         onChange={(e) =>
@@ -1903,7 +1916,7 @@ export default function CoursePageClient({
                                   {!expanded && (
                                     <div
                                       aria-hidden
-                                      className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-card to-transparent dark:from-black"
+                                      className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-card to-transparent"
                                     />
                                   )}
                                 </div>
@@ -1927,9 +1940,9 @@ export default function CoursePageClient({
                             prof.tag_frequencies &&
                             Object.keys(prof.tag_frequencies).length > 0 && (
                               <div className="mt-3">
-                                <h5 className="text-xs font-medium text-heading mb-2">
+                                <h4 className="text-xs font-medium text-heading mb-2">
                                   Student Tags
-                                </h5>
+                                </h4>
                                 <div className="flex flex-wrap gap-1">
                                   {Object.entries(prof.tag_frequencies)
                                     .sort(([, a], [, b]) => b - a) // Sort by frequency, highest first
@@ -1954,11 +1967,11 @@ export default function CoursePageClient({
                         {/* Grade Distribution for this professor - only show if data exists */}
                         {prof.gradeDistribution && (
                           <div className="border-t border-border pt-3 mt-3">
-                            <h5 className="text-sm font-medium text-heading mb-2">
+                            <h4 className="text-sm font-medium text-heading mb-2">
                               {prof.gradeScope === "all"
                                 ? `Official grades (all semesters${prof.grades?.avgGpa != null ? `, ${prof.grades.avgGpa.toFixed(2)} GPA` : ""})`
                                 : "Official grades (their latest semester)"}
-                            </h5>
+                            </h4>
                             <div className="flex gap-0.5 h-6 mb-2 rounded-md overflow-hidden">
                               <div
                                 className="bg-accent text-primary-foreground flex items-center justify-center font-mono text-xs"
@@ -2054,40 +2067,38 @@ export default function CoursePageClient({
                             <div className="flex flex-col sm:flex-row gap-2">
                               {/* Top row on mobile, left side on desktop */}
                               <div className="flex gap-2 sm:flex-1">
-                                <Link
-                                  href={`/professor/${prof.id}`}
-                                  className="flex-1"
-                                >
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="w-full"
+                                <Button asChild variant="outline" size="sm" className="flex-1">
+                                  <Link
+                                    href={`/professor/${prof.id}`}
+                                    aria-label={`Professor ${prof.name}`}
                                   >
                                     <User strokeWidth={1.5} className="w-4 h-4" />
                                     <span className="sm:hidden">Prof</span>
                                     <span className="hidden sm:inline">
                                       Professor
                                     </span>
-                                  </Button>
-                                </Link>
-                                <Link
-                                  href={`/professor/${prof.id}/reviews`}
-                                  onClick={() => track("professor-reviews-open", { from: "course" })}
-                                  className="flex-1"
-                                >
-                                  <Button variant="outline" size="sm" className="w-full">
+                                  </Link>
+                                </Button>
+                                <Button asChild variant="outline" size="sm" className="flex-1">
+                                  <Link
+                                    href={`/professor/${prof.id}/reviews`}
+                                    onClick={() => track("professor-reviews-open", { from: "course" })}
+                                    aria-label={`Reviews for ${prof.name} (${prof.totalReviews ?? prof.reviews ?? 0})`}
+                                  >
                                     <Eye strokeWidth={1.5} className="w-4 h-4" />
                                     <span className="sm:hidden">Reviews</span>
                                     <span className="hidden sm:inline">
                                       Reviews (
                                       {prof.totalReviews ?? prof.reviews ?? 0})
                                     </span>
-                                  </Button>
-                                </Link>
+                                  </Link>
+                                </Button>
                               </div>
 
                               {/* Bottom row on mobile, right side on desktop */}
                               <Button
+                                aria-pressed={isProfessorSelected(prof.id)}
+                                aria-label={`${isProfessorSelected(prof.id) ? "Added to compare" : "Compare"} ${prof.name}`}
                                 variant={
                                   isProfessorSelected(prof.id!)
                                     ? "default"
@@ -2095,10 +2106,8 @@ export default function CoursePageClient({
                                 }
                                 onClick={() => {
                                   if (isProfessorSelected(prof.id!)) {
-                                    // Remove from comparison
-                                    // removeProfessor function would be needed here
+                                    removeProfessor(prof.id!);
                                   } else {
-                                    // Add to comparison
                                     addProfessor(prof.id!);
                                   }
                                 }}
@@ -2154,9 +2163,9 @@ export default function CoursePageClient({
                 {courseData.relatedCourses &&
                   courseData.relatedCourses.length > 0 && (
                     <Card className="p-4 rounded-2xl shadow-none bg-card border-border">
-                      <h3 className="text-md font-medium text-text-heading mb-3">
+                      <h2 className="text-md font-medium text-text-heading mb-3">
                         Nearby {courseData.code.split(" ")[0]} courses
-                      </h3>
+                      </h2>
                       <div className="space-y-2">
                         {courseData.relatedCourses
                           .slice(0, 5)
@@ -2186,9 +2195,9 @@ export default function CoursePageClient({
 
                 {/* Quick Actions */}
                 <Card className="p-4 rounded-2xl shadow-none bg-card border-border">
-                  <h3 className="text-sm font-medium text-text-heading">
+                  <h2 className="text-sm font-medium text-text-heading">
                     Next steps
-                  </h3>
+                  </h2>
                   <div className="-mx-2 space-y-1">
                     <Link
                       href="/compare"

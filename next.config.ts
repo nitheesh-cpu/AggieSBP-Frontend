@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
   // Self-hosted on the backend VM: the deploy script copies the standalone
   // server into a release folder (D-050). Vercel builds still work with it.
   output: "standalone",
+  // Dev only: run Turbopack's PostCSS/Tailwind evaluation in worker threads
+  // instead of child processes. The default spawned runaway node.exe processes
+  // on Windows (G-051). Builds keep the default.
+  ...(process.env.NODE_ENV === "development"
+    ? { experimental: { turbopackPluginRuntimeStrategy: "workerThreads" as const } }
+    : {}),
   async rewrites() {
     if (!UMAMI_PROXY) return [];
     return UMAMI_PROXY_PATHS.map((path) => ({

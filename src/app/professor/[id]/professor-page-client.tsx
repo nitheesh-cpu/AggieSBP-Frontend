@@ -37,6 +37,7 @@ import {
 import { BackButton } from "@/components/back-button";
 import { TermSelect } from "@/components/term-select";
 import { useOfficialSubjects } from "@/hooks/use-official-subjects";
+import { professorAnswerSummary } from "@/lib/answer-content";
 
 function formatCourseCode(code: string) {
   return code.replace(/^([A-Z]+)\s*(\d+)/, "$1 $2");
@@ -104,33 +105,13 @@ function SummaryThemeColumn({
   const visibleItems = expanded ? items : items.slice(0, 3);
 
   return (
-    <section
-      className={`self-start overflow-hidden rounded-xl border ${
-        isPositive
-          ? "border-emerald-200/70 bg-emerald-50/40 dark:border-emerald-500/15 dark:bg-emerald-500/[0.04]"
-          : "border-red-200/70 bg-red-50/40 dark:border-red-500/15 dark:bg-red-500/[0.04]"
-      }`}
-    >
-      <div
-        className={`flex items-center gap-2 border-b px-3 py-2.5 ${
-          isPositive
-            ? "border-emerald-200/70 dark:border-emerald-500/15"
-            : "border-red-200/70 dark:border-red-500/15"
-        }`}
-      >
-        <div
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-            isPositive
-              ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400"
-              : "bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-400"
-          }`}
-        >
-          {isPositive ? (
-            <ThumbsUp className="h-4 w-4" />
-          ) : (
-            <ThumbsDown className="h-4 w-4" />
-          )}
-        </div>
+    <section className="self-start overflow-hidden rounded-xl border border-border bg-card">
+      <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
+        {isPositive ? (
+          <ThumbsUp aria-hidden strokeWidth={1.5} className="h-4 w-4 shrink-0 text-positive" />
+        ) : (
+          <ThumbsDown aria-hidden strokeWidth={1.5} className="h-4 w-4 shrink-0 text-negative" />
+        )}
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-medium text-text-heading">
             {title}
@@ -152,7 +133,7 @@ function SummaryThemeColumn({
               <p className="break-words text-sm leading-[1.55] text-text-body">
                 {topic && (
                   <span
-                    className={`mr-2 inline-block rounded px-1.5 py-0.5 align-baseline text-[10px] font-semibold ${
+                    className={`mr-2 inline-block rounded px-1.5 py-0.5 align-baseline text-xs font-medium ${
                       isPositive
                         ? "bg-emerald-100/80 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
                         : "bg-red-100/80 text-red-700 dark:bg-red-500/15 dark:text-red-300"
@@ -706,20 +687,28 @@ export default function ProfessorPageClient({
                             Ratings and reviews from RateMyProfessors.
                           </p>
                         )}
+                        {(() => {
+                          const summary = professorAnswerSummary(professor);
+                          return summary ? (
+                            <p className="mt-3 max-w-2xl text-sm leading-6 text-text-body">
+                              {summary}
+                            </p>
+                          ) : null;
+                        })()}
                       </div>
                     </div>
 
                     {/* Action Button */}
                     <div className="lg:ml-auto">
-                      <Link
-                        href={`/professor/${professor.id}/reviews`}
-                        onClick={() => track("professor-reviews-open", { from: "professor" })}
-                      >
-                        <Button>
+                      <Button asChild>
+                        <Link
+                          href={`/professor/${professor.id}/reviews`}
+                          onClick={() => track("professor-reviews-open", { from: "professor" })}
+                        >
                           <Eye strokeWidth={1.5} className="w-4 h-4" />
                           Read all reviews
-                        </Button>
-                      </Link>
+                        </Link>
+                      </Button>
                     </div>
                   </div>
 
@@ -732,9 +721,9 @@ export default function ProfessorPageClient({
                   {professor.overall_summary && (
                     <div className="mt-4 pt-4 border-t border-border">
                       <div className="flex items-center gap-2 mb-3">
-                        <h3 className="text-xs font-medium text-text-heading">
+                        <h2 className="text-xs font-medium text-text-heading">
                           Summary
-                        </h3>
+                        </h2>
                         <span className="font-mono text-xs text-text-muted">
                           Written by AI from student reviews
                         </span>
@@ -759,14 +748,15 @@ export default function ProfessorPageClient({
                     Object.keys(professor.tag_frequencies).length > 0 && (
                       <div className="mt-4 pt-4 border-t border-border">
                         <div className="flex items-center justify-between mb-2">
-                          <h3 className="text-xs font-medium text-text-heading">
+                          <h2 className="text-xs font-medium text-text-heading">
                             Student Tags
-                          </h3>
+                          </h2>
                           {Object.keys(professor.tag_frequencies).length >
                             6 && (
                             <Button
                               variant="ghost"
                               size="sm"
+                              aria-expanded={showAllTags}
                               onClick={() => setShowAllTags(!showAllTags)}
                               className="text-xs text-text-body hover:bg-raised hover:text-text-heading h-6 px-2"
                             >
@@ -982,14 +972,14 @@ export default function ProfessorPageClient({
                     <h2 className="text-2xl font-medium text-text-heading">
                       Recent reviews
                     </h2>
-                    <Link
-                      href={`/professor/${professor.id}/reviews`}
-                      onClick={() => track("professor-reviews-open", { from: "professor" })}
-                    >
-                      <Button variant="outline" size="sm">
+                    <Button asChild variant="outline" size="sm">
+                      <Link
+                        href={`/professor/${professor.id}/reviews`}
+                        onClick={() => track("professor-reviews-open", { from: "professor" })}
+                      >
                         All reviews
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </div>
 
                   <div className="columns-1 lg:columns-2 gap-4 space-y-4">
@@ -1021,7 +1011,7 @@ export default function ProfessorPageClient({
                             {review.grade && (
                               <Badge
                                 variant="outline"
-                                className="bg-blue-700 dark:bg-blue-500 text-white border-transparent text-xs"
+                                className="border border-border bg-raised text-text-heading text-xs"
                               >
                                 Grade: {review.grade}
                               </Badge>
@@ -1033,7 +1023,7 @@ export default function ProfessorPageClient({
                             )}
                           </div>
 
-                          <blockquote className="text-text-body leading-relaxed border-l-4 border-border dark:border-gray-600 pl-3 text-sm">
+                          <blockquote className="text-text-body leading-relaxed border-l-4 border-border-strong pl-3 text-sm">
                             &quot;{review.review_text}&quot;
                           </blockquote>
 

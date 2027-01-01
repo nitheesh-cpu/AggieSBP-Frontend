@@ -2,13 +2,11 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
 import { useSessionContext } from "supertokens-auth-react/recipe/session";
 import {
   ArrowRight,
   BellRing,
   CheckCircle2,
-  Chrome,
   MousePointerClick,
   Search,
   Share2,
@@ -17,13 +15,11 @@ import {
 } from "lucide-react";
 
 import { Footer } from "@/components/footer";
+import { useExtensionLink } from "@/components/home/home-shared";
 import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { SEAT_ALERT_FAQ } from "@/lib/answer-content";
-
-const CHROME_EXTENSION_URL =
-  "https://chromewebstore.google.com/detail/aggie-schedule-builder-pl/glckdcnecomhlmlegmjdceblibmaljpm";
 
 const steps = [
   {
@@ -52,6 +48,7 @@ const steps = [
 export default function SeatAlertsPage() {
   const router = useRouter();
   const session = useSessionContext();
+  const extension = useExtensionLink();
   const [isIos, setIsIos] = React.useState(false);
   const [isStandalone, setIsStandalone] = React.useState(false);
   const [showInstallGuide, setShowInstallGuide] = React.useState(false);
@@ -85,9 +82,7 @@ export default function SeatAlertsPage() {
       if (!showInstallGuide) track("install-guide-open", { from: "alerts" });
       setShowInstallGuide(true);
       window.requestAnimationFrame(() => {
-        document
-          .getElementById("iphone-install-guide")
-          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        document.getElementById("iphone-install-guide")?.focus();
       });
       return;
     }
@@ -104,11 +99,7 @@ export default function SeatAlertsPage() {
       <main>
         <section className="px-4 pb-20 pt-28 sm:px-6 sm:pt-32">
           <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <div>
               <h1 className="max-w-2xl text-[36px] font-medium leading-[1.06] tracking-[-0.02em] text-text-heading sm:text-[48px] lg:text-[56px] lg:tracking-[-0.03em]">
                 Stop refreshing registration. We&apos;ll watch the section
               </h1>
@@ -123,16 +114,15 @@ export default function SeatAlertsPage() {
                   <ArrowRight strokeWidth={1.5} className="h-4 w-4" />
                 </Button>
                 {!isIos && (
-                  <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
-                    <a
-                      href={CHROME_EXTENSION_URL}
+                  <Button asChild={Boolean(extension)} disabled={!extension} variant="outline" size="lg" className="w-full sm:w-auto">
+                    {extension ? <a
+                      href={extension.href}
                       target="_blank"
                       rel="noreferrer"
-                      onClick={() => track("extension-click", { from: "alerts", browser: "chrome" })}
+                      onClick={() => track("extension-click", { from: "alerts", browser: extension.browser })}
                     >
-                      <Chrome strokeWidth={1.5} className="h-4 w-4" />
                       Get the extension
-                    </a>
+                    </a> : "Get the extension"}
                   </Button>
                 )}
               </div>
@@ -141,7 +131,7 @@ export default function SeatAlertsPage() {
                 <ShieldCheck strokeWidth={1.5} className="h-4 w-4" />
                 Sign in only when you&apos;re ready to save an alert
               </p>
-            </motion.div>
+            </div>
 
             {/* Product preview: the alert list as it looks in the app */}
             <div className="relative mx-auto w-full max-w-md">
@@ -150,7 +140,7 @@ export default function SeatAlertsPage() {
                   <div className="flex items-center gap-3">
                     <BellRing strokeWidth={1.5} className="h-[18px] w-[18px] text-text-muted" />
                     <div>
-                      <p className="text-sm font-medium text-text-heading">Seat alerts</p>
+                      <p className="text-sm font-medium text-text-heading">Example seat alerts</p>
                       <p className="text-xs text-text-muted">3 sections watched</p>
                     </div>
                   </div>
@@ -183,9 +173,9 @@ export default function SeatAlertsPage() {
                   ].map((row) => (
                     <div
                       key={row.code}
-                      className="flex items-center justify-between rounded-xl border border-border bg-canvas px-4 py-3"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-canvas px-4 py-3"
                     >
-                      <div className="flex items-center gap-2 text-sm text-text-body">
+                      <div className="flex flex-wrap items-center gap-2 text-sm text-text-body">
                         <span className="code-tag">{row.code}</span>
                         {row.section}
                       </div>
@@ -198,16 +188,16 @@ export default function SeatAlertsPage() {
           </div>
 
           {isIos && !isStandalone && showInstallGuide && (
-            <motion.div
+            <section
               id="iphone-install-guide"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mx-auto mt-12 max-w-3xl rounded-2xl border border-border-strong bg-card p-6 sm:p-8"
+              aria-labelledby="iphone-install-title"
+              tabIndex={-1}
+              className="mx-auto mt-12 max-w-3xl scroll-mt-24 rounded-2xl border border-border-strong bg-card p-6 sm:p-8"
             >
               <div className="flex items-start gap-3">
                 <Smartphone strokeWidth={1.5} className="mt-1 h-[18px] w-[18px] shrink-0 text-text-muted" />
                 <div>
-                  <h2 className="text-lg font-medium text-text-heading">
+                  <h2 id="iphone-install-title" className="text-lg font-medium text-text-heading">
                     Add AggieSB+ to your Home Screen
                   </h2>
                   <p className="mt-1 text-sm leading-6 text-text-body">
@@ -232,7 +222,7 @@ export default function SeatAlertsPage() {
               <p className="mt-4 text-xs text-text-muted">
                 Keep &ldquo;Open as Web App&rdquo; on if your iPhone shows that option
               </p>
-            </motion.div>
+            </section>
           )}
         </section>
 

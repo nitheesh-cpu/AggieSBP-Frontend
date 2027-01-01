@@ -61,7 +61,7 @@ export function WatchButton({
         );
       }}
       aria-pressed={watched}
-      aria-label={watched ? `Remove ${label} from watchlist` : `Add ${label} to watchlist`}
+      aria-label={`Watch ${label}`}
       title={watched ? `${label} is on your watchlist` : `Add ${label} to watchlist`}
     >
       <Star

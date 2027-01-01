@@ -474,12 +474,12 @@ export function FindCourses({
         </p>
       )}
       {error && (
-        <p className="text-sm text-amber-700 dark:text-amber-400">
+        <p role="status" className="text-sm text-amber-700 dark:text-amber-400">
           Couldn&apos;t load prerequisites right now, so courses aren&apos;t filtered by them.
         </p>
       )}
       {failed && (
-        <p className="text-sm text-red-600">Couldn&apos;t load courses. Try again in a moment.</p>
+        <p className="text-sm text-destructive">Couldn&apos;t load courses. Try again in a moment.</p>
       )}
       {loading && (
         <p className="flex items-center gap-2 text-sm text-text-body">
@@ -509,6 +509,10 @@ export function FindCourses({
                   {course.bestProfessor && !course.bestHasGradeData && (
                     <span title="No grade history for this professor and course, so the score comes from student ratings only.">
                       · no grade data
+                      <span className="sr-only">
+                        {" "}
+                        (No grade history for this professor and course, so the score comes from student ratings only.)
+                      </span>
                     </span>
                   )}
                   {course.professorCount > 1 && <span>· {course.professorCount} professors</span>}
@@ -568,10 +572,12 @@ function MeetingTimes({ sections }: { sections: DiscoverFitSection[] | null | un
   if (!sections || sections.length === 0) return null;
   const summary = summarizeSections(sections);
   const title = summary.sections.map(formatSectionLine).join("\n");
+  const spoken = summary.sections.map(formatSectionLine).join("; ");
   if (summary.times.length === 0) {
     return (
       <div className={cls} title={title}>
         No set meeting times
+        <span className="sr-only">. Sections: {spoken}</span>
       </div>
     );
   }
@@ -581,6 +587,7 @@ function MeetingTimes({ sections }: { sections: DiscoverFitSection[] | null | un
     <div className={cls} title={title}>
       {shown.join(" · ")}
       {more > 0 && ` · +${more} more`}
+      <span className="sr-only">. Sections: {spoken}</span>
     </div>
   );
 }
@@ -609,7 +616,7 @@ function SeatInfo({
   const [dept, number] = code.split(" ");
   const lines = summarizeSections(sections).sections;
   return (
-    <span className="mt-0.5 inline-flex items-center gap-2">
+    <span className="mt-0.5 inline-flex flex-wrap items-center gap-2">
       <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
         Full
       </span>
@@ -624,7 +631,7 @@ function SeatInfo({
             <Bell className="h-3 w-3" /> Watch for a seat
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[22rem] bg-white p-2 dark:bg-card" align="start">
+        <PopoverContent className="w-[22rem] max-w-(--radix-popover-content-available-width) p-2" align="start">
           <div className="px-1 pb-1.5 text-xs font-medium text-text-body">
             {label}: pick a section to watch
           </div>
@@ -680,9 +687,9 @@ function DeptPicker({
           <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[20rem] bg-white p-0 dark:bg-card" align="start">
+      <PopoverContent className="w-[20rem] max-w-(--radix-popover-content-available-width) p-0" align="start">
         <Command>
-          <CommandInput placeholder="Search, e.g. CSCE or statistics" />
+          <CommandInput aria-label="Search departments" placeholder="Search, e.g. CSCE or statistics" />
           <CommandList className="max-h-72">
             <CommandEmpty>No department found.</CommandEmpty>
             {departments.map((d) => (

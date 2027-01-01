@@ -271,7 +271,7 @@ export default function DiscoverDeptPage() {
                   }}
                   value={selectedTerm}
                 >
-                  <SelectTrigger aria-label="Term" className="w-full sm:w-56 h-10 bg-card/80 backdrop-blur-md border-border dark:bg-card dark:text-text-heading rounded-full px-5 shadow-sm transition-colors">
+                  <SelectTrigger aria-label="Term" className="w-full sm:w-56 h-10 bg-card border-border dark:text-text-heading rounded-full px-5 shadow-sm transition-colors">
                     <SelectValue placeholder={fetchingTerms ? "Loading..." : "Select Term"} />
                   </SelectTrigger>
                   <SelectContent className="dark:bg-card dark:border-border dark:text-text-heading">
@@ -301,10 +301,8 @@ export default function DiscoverDeptPage() {
                     <Button
                       type="button"
                       variant="outline"
-                      role="combobox"
-                      aria-expanded={departmentOpen}
                       disabled={!selectedTerm || fetchingDepts}
-                      className="h-10 w-full sm:w-64 justify-between rounded-full border-border bg-card/80 px-5 font-normal text-text-body shadow-sm backdrop-blur-md transition-colors dark:bg-card dark:text-text-heading disabled:opacity-50"
+                      className="h-10 w-full sm:w-64 justify-between rounded-full border-border bg-card px-5 font-normal text-text-body shadow-sm transition-colors dark:text-text-heading disabled:opacity-50"
                     >
                       <span className="truncate text-left">
                         {!selectedTerm
@@ -324,6 +322,7 @@ export default function DiscoverDeptPage() {
                   >
                     <Command>
                       <CommandInput
+                        aria-label="Search departments"
                         placeholder="Search by code or name..."
                         value={departmentSearch}
                         onValueChange={setDepartmentSearch}
@@ -364,7 +363,7 @@ export default function DiscoverDeptPage() {
                   }}
                   value={selectedCampus}
                 >
-                  <SelectTrigger aria-label="Campus" className="w-full sm:w-48 h-10 bg-card/80 backdrop-blur-md border-border dark:bg-card dark:text-text-heading rounded-full px-5 shadow-sm transition-colors">
+                  <SelectTrigger aria-label="Campus" className="w-full sm:w-48 h-10 bg-card border-border dark:text-text-heading rounded-full px-5 shadow-sm transition-colors">
                     <MapPin className="w-3.5 h-3.5 mr-1 shrink-0 text-text-muted" />
                     <SelectValue placeholder="All Campuses" />
                   </SelectTrigger>
@@ -388,7 +387,7 @@ export default function DiscoverDeptPage() {
                   }}
                   value={sortKey}
                 >
-                  <SelectTrigger aria-label="Sort by" className="w-full sm:w-44 h-10 bg-card/80 backdrop-blur-md border-border dark:bg-card dark:text-text-heading rounded-full px-5 shadow-sm transition-colors">
+                  <SelectTrigger aria-label="Sort by" className="w-full sm:w-44 h-10 bg-card border-border dark:text-text-heading rounded-full px-5 shadow-sm transition-colors">
                     <ArrowUpDown className="w-3.5 h-3.5 mr-1 shrink-0 text-text-muted" />
                     <SelectValue />
                   </SelectTrigger>
@@ -415,24 +414,23 @@ export default function DiscoverDeptPage() {
                       : "bg-card/80 border-border dark:bg-card text-text-body hover:bg-card"
                   }`}
                   title="Toggle graduate-level courses (600+)"
+                  aria-pressed={includeGraduate}
                 >
                   <GraduationCap className="w-4 h-4" />
                   Grad courses
-                  <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                  <span aria-hidden className={`text-xs px-1.5 py-0.5 rounded-full ${
                     includeGraduate
                       ? "bg-white/20 text-white dark:bg-card dark:text-black"
                       : "bg-black/10 dark:bg-raised"
                   }`}>
-                    {includeGraduate ? "ON" : "OFF"}
+                    {includeGraduate ? "On" : "Off"}
                   </span>
                 </button>
               </div>
             </div>
 
             {/* Mascot / Status bubble */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+            <div
               className="mb-10 md:mb-14 flex flex-col md:flex-row items-center md:items-start justify-center gap-4"
             >
               <motion.div
@@ -442,6 +440,9 @@ export default function DiscoverDeptPage() {
                 <img
                   src="/pixel-reveille.png"
                   alt="Reveille"
+                  width={240}
+                  height={240}
+                  decoding="async"
                   className="w-60 h-60 object-contain"
                   style={{ imageRendering: "pixelated" }}
                 />
@@ -456,30 +457,30 @@ export default function DiscoverDeptPage() {
                     <div className="flex items-center gap-4">
                       <Loader2 className="w-6 h-6 animate-spin text-primary shrink-0" />
                       <div>
-                        <h3 className="font-medium text-lg text-primary mb-1">*sniff sniff*</h3>
+                        <p className="font-medium text-lg text-primary mb-1">*sniff sniff*</p>
                         <p className="text-sm text-text-body dark:text-text-heading">
-                          Fetching the <strong className="text-emerald-500">easiest</strong> courses in {selectedDept}...
+                          Fetching the <strong className="text-positive">easiest</strong> courses in {selectedDept}...
                         </p>
                       </div>
                     </div>
                   ) : !selectedTerm || !selectedDept ? (
                     <>
-                      <h3 className="font-medium text-lg text-primary mb-3">Howdy</h3>
+                      <p className="font-medium text-lg text-primary mb-3">Howdy</p>
                       <p className="text-sm text-text-body dark:text-text-heading">
-                        I&apos;m <strong>Reveille</strong>! Pick a <strong>term</strong> and a <strong>department</strong> above, and I&apos;ll rank every course by{" "}
-                        <strong className="text-emerald-500 bg-emerald-500/10 px-1 rounded">EASINESS</strong> for you!
+                        I&apos;m <strong>Reveille</strong>. Pick a <strong>term</strong> and a <strong>department</strong> above, and I&apos;ll rank every course by{" "}
+                        <strong className="text-positive">easiness</strong>.
                         Use the campus and grad filters to narrow things down.
                       </p>
                     </>
                   ) : (
                     <>
-                      <h3 className="font-medium text-lg lg:text-xl text-primary mb-4">Here&apos;s what the numbers mean</h3>
+                      <p className="font-medium text-lg lg:text-xl text-primary mb-4">Here&apos;s what the numbers mean</p>
                       <EasinessLegend showAbRate />
                     </>
                   )}
                 </div>
               </div>
-            </motion.div>
+            </div>
 
             {/* Results Header */}
             {!loading && courses.length > 0 && (
@@ -558,7 +559,7 @@ export default function DiscoverDeptPage() {
                           </div>
 
                           {/* Stats */}
-                          <div className="py-3 px-3 rounded-lg bg-black/5 dark:bg-raised mb-3">
+                          <div className="py-3 px-3 rounded-lg bg-raised mb-3">
                             <div className="grid grid-cols-3 gap-2 text-sm w-full justify-items-center">
                               {course.professor?.avgRating && course.professor.avgRating > 0 && (
                                 <div className="flex items-center gap-1">
@@ -577,7 +578,7 @@ export default function DiscoverDeptPage() {
                               )}
                               {course.professor?.percentAB && (
                                 <div className="text-text-muted">
-                                  <span className="font-medium text-emerald-500">
+                                  <span className="font-medium text-positive">
                                     {course.professor.percentAB.toFixed(0)}%
                                   </span>{" "}A/B
                                 </div>
@@ -591,7 +592,7 @@ export default function DiscoverDeptPage() {
                               {course.professor.tags.slice(0, 2).map((tag, tagIdx) => (
                                 <span
                                   key={tagIdx}
-                                  className="text-xs px-2 py-0.5 rounded-full bg-white/5 text-text-muted"
+                                  className="text-xs px-2 py-0.5 rounded-full bg-raised text-text-body"
                                 >
                                   {tag}
                                 </span>

@@ -56,7 +56,7 @@ import {
   type Classification,
 } from "@/lib/planner/record";
 
-const CARD = "bg-white/55 dark:bg-card backdrop-blur-md border-border";
+const CARD = "bg-card border-border";
 const NO_CLASSIFICATION = "__none__";
 const HOWDY_PENDING_KEY = "aggiesbp:planner:howdy-import";
 /** Raw #howdy=... hash, stashed by the inline script in the root layout. */
@@ -88,7 +88,8 @@ export default function PlannerPage() {
     else if (action === "electives") setTab("find");
     else {
       const input = searchRef.current?.querySelector("input");
-      input?.scrollIntoView({ block: "center", behavior: "smooth" });
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      input?.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
       input?.focus({ preventScroll: true });
     }
   };
@@ -189,7 +190,7 @@ export default function PlannerPage() {
         </div>
 
         <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-          <TabsList className="h-auto flex-wrap">
+          <TabsList aria-label="Schedule builder steps" className="h-auto flex-wrap">
             <TabsTrigger value="courses">1 · What you&apos;ve taken</TabsTrigger>
             <TabsTrigger value="find">2 · Find electives</TabsTrigger>
             <TabsTrigger value="build">3 · Build schedule</TabsTrigger>

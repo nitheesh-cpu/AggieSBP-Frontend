@@ -626,7 +626,6 @@ function DepartmentsPageContent() {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached && isCacheValid()) {
         const parsedDepartments = JSON.parse(cached);
-        console.log("Loaded departments from cache:", parsedDepartments.length);
         return parsedDepartments;
       }
     } catch (error) {
@@ -642,7 +641,6 @@ function DepartmentsPageContent() {
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify(departmentsData));
       localStorage.setItem(CACHE_TIMESTAMP_KEY, Date.now().toString());
-      console.log("Saved departments to cache:", departmentsData.length);
     } catch (error) {
       console.error("Failed to save departments to cache:", error);
     }
@@ -675,7 +673,6 @@ function DepartmentsPageContent() {
         // Check cache first
         const cachedDepartments = loadCachedDepartments();
         if (cachedDepartments && cachedDepartments.length > 10) {
-          console.log("Using cached departments");
           setDepartments(cachedDepartments);
           setAllDepartments(cachedDepartments);
           setAllDepartmentsLoaded(true);
@@ -684,16 +681,13 @@ function DepartmentsPageContent() {
         }
 
         // Load first batch quickly (limited to show immediate results)
-        console.log("Loading first batch of departments...");
         const initialDepartments = await getDepartments({ limit: 30 });
         setDepartments(initialDepartments);
         setLoading(false);
 
         // Load all departments in background
         // setIsLoadingAll(true);
-        console.log("Loading all departments in background...");
         const allDepartmentsData = await getDepartments({ limit: 1000 }); // Departments are typically < 200
-        console.log("Loaded all departments:", allDepartmentsData.length);
 
         // Update with all departments
         setDepartments(allDepartmentsData);
@@ -907,6 +901,7 @@ function DepartmentsPageContent() {
             <Input
               type="text"
               placeholder="Search by code or name"
+              aria-label="Search departments by code or name"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="h-12 rounded-xl border border-transparent bg-card shadow-lg pl-12 pr-10 text-base text-text-heading transition-colors placeholder:text-text-muted focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
@@ -914,6 +909,7 @@ function DepartmentsPageContent() {
           </div>
         </PageBanner>
 
+        <main id="main">
         <section className="pt-10 pb-4 relative z-10">
           <div className="max-w-7xl mx-auto px-6">
 
@@ -928,15 +924,15 @@ function DepartmentsPageContent() {
 
             {/* Error State */}
             {error && (
-              <Card className="p-8 mb-12 bg-red-50 border-red-200">
+              <Card role="alert" className="p-8 mb-12 border-destructive/30 bg-destructive/10">
                 <div className="text-center">
-                  <div className="text-red-700 mb-4">
+                  <div className="text-destructive mb-4">
                     <div className="text-lg font-medium mb-2">
                       Couldn&apos;t load departments
                     </div>
                     <div className="text-sm">{error}</div>
                   </div>
-                  <div className="text-sm text-red-600 mb-4">
+                  <div className="text-sm text-destructive mb-4">
                     This might be due to:
                     <ul className="list-disc list-inside mt-2 space-y-1">
                       <li>API server is currently down</li>
@@ -945,8 +941,8 @@ function DepartmentsPageContent() {
                     </ul>
                   </div>
                   <Button
+                    variant="outline"
                     onClick={() => window.location.reload()}
-                    className="bg-red-600 hover:bg-red-700 text-white"
                   >
                     Try again
                   </Button>
@@ -958,9 +954,9 @@ function DepartmentsPageContent() {
             {!serverSearchMode && !loading && !error && departmentsInfo && (
               <motion.div
                 className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-12"
-                initial={shouldReduceMotion ? false : "hidden"}
+                // Above the fold: never start hidden (D-006).
+                initial={false}
                 whileInView="visible"
-                // Reveal earlier + faster so it feels intentional, not delayed.
                 viewport={{ once: true, amount: 0.2 }}
                 variants={{
                   hidden: { opacity: 0 },
@@ -1029,9 +1025,9 @@ function DepartmentsPageContent() {
                   className="mb-8"
                 >
                   <div className="mb-4">
-                    <h3 className="text-text-heading text-base font-medium">
+                    <h2 className="text-text-heading text-base font-medium">
                       Largest departments by course count
-                    </h3>
+                    </h2>
                   </div>
                   <div className="flex gap-3 overflow-x-auto pb-2 sm:pb-0 sm:grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 sm:gap-4 sm:overflow-visible">
                     {departmentsInfo.top_departments_by_courses.map(
@@ -1049,9 +1045,9 @@ function DepartmentsPageContent() {
                           <Link href={`/departments?search=${dept.code}`}>
                             <Card className="p-4 gap-2 bg-card border-border shadow-none transition-colors duration-150 cursor-pointer hover:border-border-strong hover:bg-raised/40">
                               <div className="flex items-baseline justify-between gap-2">
-                                <h4 className="font-mono text-2xl font-medium text-text-heading">
+                                <h3 className="font-mono text-2xl font-medium text-text-heading">
                                   {dept.code}
-                                </h4>
+                                </h3>
                                 <span className="font-mono text-xs text-text-body">
                                   {dept.rating.toFixed(1)}/5
                                 </span>
@@ -1107,7 +1103,7 @@ function DepartmentsPageContent() {
           <div className="max-w-7xl mx-auto px-6">
             <motion.div
               className="flex flex-col lg:flex-row gap-6 mb-8"
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
             >
@@ -1187,9 +1183,9 @@ function DepartmentsPageContent() {
                       <div className="bg-maroon-band relative -mx-5 -mt-5 mb-5 flex items-start gap-3 px-5 py-4">
                         <div className="min-w-0 flex-1">
                           <div className="mb-1 flex items-center justify-between gap-2">
-                            <h3 className="font-mono text-lg font-medium text-on-maroon">
+                            <h2 className="font-mono text-lg font-medium text-on-maroon">
                               {department.code}
-                            </h3>
+                            </h2>
                             {department.rating != null && department.rating > 0 && (
                             <span
                               className="shrink-0 font-mono text-base text-accent-gold"
@@ -1284,9 +1280,9 @@ function DepartmentsPageContent() {
             {!loading && !error && filteredDepartments.length === 0 && (
               <div className="text-center py-16">
                 <Search strokeWidth={1.5} className="w-6 h-6 text-text-muted mx-auto mb-3" />
-                <h3 className="text-lg font-medium text-text-heading mb-1">
+                <h2 className="text-lg font-medium text-text-heading mb-1">
                   No departments found
-                </h3>
+                </h2>
                 <p className="text-text-body">
                   Try adjusting your search or filter criteria
                 </p>
@@ -1295,8 +1291,9 @@ function DepartmentsPageContent() {
 
             {/* Pagination */}
             {totalPages > 1 && (
+              <nav aria-label="Department pages">
               <motion.div
-                className="flex items-center justify-center gap-2 mt-8"
+                className="flex flex-wrap items-center justify-center gap-2 mt-8"
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
               >
@@ -1307,13 +1304,14 @@ function DepartmentsPageContent() {
                     setCurrentPage((prev) => Math.max(prev - 1, 1))
                   }
                   disabled={currentPage === 1}
+                  aria-label="Previous page"
                   className="border-border bg-canvas text-text-body hover:bg-button-hover dark:bg-card dark:hover:bg-raised"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-4 h-4" aria-hidden />
                   <span className="hidden sm:inline">Previous</span>
                 </Button>
 
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center justify-center gap-1">
                   {(() => {
                     const pages = [];
                     const maxVisiblePages = 5;
@@ -1339,6 +1337,7 @@ function DepartmentsPageContent() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCurrentPage(1)}
+                          aria-label="Page 1"
                           className="border-border bg-canvas text-text-body hover:bg-button-hover dark:bg-card dark:hover:bg-raised"
                         >
                           1
@@ -1361,6 +1360,8 @@ function DepartmentsPageContent() {
                           variant={currentPage === i ? "default" : "outline"}
                           size="sm"
                           onClick={() => setCurrentPage(i)}
+                          aria-label={`Page ${i}`}
+                          aria-current={currentPage === i ? "page" : undefined}
                           className={
                             currentPage === i
                               ? "bg-maroon-band text-on-maroon"
@@ -1387,6 +1388,7 @@ function DepartmentsPageContent() {
                           variant="outline"
                           size="sm"
                           onClick={() => setCurrentPage(totalPages)}
+                          aria-label={`Page ${totalPages}`}
                           className="border-border bg-canvas text-text-body hover:bg-button-hover dark:bg-card dark:hover:bg-raised"
                         >
                           {totalPages}
@@ -1405,15 +1407,18 @@ function DepartmentsPageContent() {
                     setCurrentPage((prev) => Math.min(prev + 1, totalPages))
                   }
                   disabled={currentPage === totalPages}
+                  aria-label="Next page"
                   className="border-border bg-canvas text-text-body hover:bg-button-hover dark:bg-card dark:hover:bg-raised"
                 >
                   <span className="hidden sm:inline">Next</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4" aria-hidden />
                 </Button>
               </motion.div>
+              </nav>
             )}
           </div>
         </section>
+        </main>
 
         <Footer />
       </div>

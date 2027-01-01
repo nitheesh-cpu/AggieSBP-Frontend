@@ -42,7 +42,7 @@ export function EasinessBadge({
       title={`${EASINESS_EXPLANATION}${conf ? ` Based on ${conf.label}.` : ""}`}
     >
       <div
-        className={`flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold ring-2 ${scoreTone(score)}`}
+        className={`flex h-12 w-12 items-center justify-center rounded-full text-lg font-semibold ring-2 ${scoreTone(score)}`}
       >
         {score.toFixed(0)}
       </div>

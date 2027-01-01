@@ -46,9 +46,10 @@ export function ComparisonWidget() {
             variant="ghost"
             size="sm"
             onClick={clearAll}
-            className="h-6 w-6 p-0 hover:bg-red-100"
+            aria-label="Clear comparison"
+            className="h-6 w-6 p-0 hover:bg-destructive/10"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </Button>
         )}
       </div>
@@ -66,9 +67,10 @@ export function ComparisonWidget() {
               variant="ghost"
               size="sm"
               onClick={() => removeCourse(courseId)}
-              className="h-6 w-6 p-0 hover:bg-red-100"
+              aria-label={`Remove ${courseId} from comparison`}
+              className="h-6 w-6 p-0 hover:bg-destructive/10"
             >
-              <X className="w-3 h-3" />
+              <X className="w-3 h-3" aria-hidden="true" />
             </Button>
           </div>
         ))}
@@ -88,7 +90,7 @@ export function ComparisonWidget() {
           <Button
             variant="outline"
             onClick={clearAll}
-            className="w-full border-red-200 text-red-600 hover:bg-red-50"
+            className="w-full border-destructive/40 text-destructive hover:bg-destructive/10"
           >
             Clear All
           </Button>

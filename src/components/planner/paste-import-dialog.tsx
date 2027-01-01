@@ -86,6 +86,64 @@ export function PasteImportDialog({
   const edit = (code: string, patch: Partial<Row>) =>
     setEdits((prev) => ({ ...prev, [code]: { ...prev[code], ...patch } }));
 
+  // Cells for one review row, shared by the table (sm and up) and the stacked list (phones).
+  const rowFields = (r: Row) => {
+    const name = info[r.code]?.name;
+    const isUnknown = unknownSet.has(r.code);
+    return {
+      include: (
+        <Checkbox
+          checked={r.include}
+          onCheckedChange={(v) => edit(r.code, { include: v === true })}
+          aria-label={`Include ${r.code}`}
+        />
+      ),
+      course: (
+        <>
+          <div className="font-medium text-text-heading">
+            {r.code}
+            {existing.has(r.code) && (
+              <span className="ml-2 text-xs font-normal text-text-muted">
+                already added, will update
+              </span>
+            )}
+          </div>
+          {name && <div className="text-xs text-text-body">{name}</div>}
+          {isUnknown && (
+            <div className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
+              <AlertTriangle className="h-3 w-3" />
+              Not in the catalog. Check for a typo.
+            </div>
+          )}
+        </>
+      ),
+      term: (className?: string) => (
+        <TermSelect
+          value={r.term}
+          onChange={(term) => edit(r.code, { term, status: defaultStatusForTerm(term) })}
+          label={`Term for ${r.code}`}
+          className={className}
+        />
+      ),
+      grade: (className?: string) => (
+        <GradeSelect
+          value={r.grade}
+          onChange={(grade) => edit(r.code, { grade })}
+          label={`Grade for ${r.code}`}
+          className={className}
+        />
+      ),
+      status: (className?: string) => (
+        <StatusSelect
+          value={r.status}
+          onChange={(status) => edit(r.code, { status })}
+          label={`Status for ${r.code}`}
+          className={className}
+        />
+      ),
+    };
+  };
+
   const reset = () => {
     setText("");
     setEdits({});
@@ -106,7 +164,7 @@ export function PasteImportDialog({
           Paste a list
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto bg-white sm:max-w-3xl dark:bg-card">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto bg-card sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Paste your courses</DialogTitle>
           <DialogDescription>
@@ -133,8 +191,8 @@ export function PasteImportDialog({
               {error && " Couldn't check course names right now, so all are selected."}
             </p>
             <div className="max-h-[45dvh] overflow-y-auto rounded-md border border-border">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-white/95 text-left text-xs text-text-body dark:bg-card">
+              <table className="hidden w-full text-sm sm:table">
+                <thead className="sticky top-0 bg-card text-left text-xs text-text-body">
                   <tr>
                     <th className="w-8 p-2" />
                     <th className="p-2">Course</th>
@@ -145,64 +203,38 @@ export function PasteImportDialog({
                 </thead>
                 <tbody>
                   {rows.map((r) => {
-                    const name = info[r.code]?.name;
-                    const isUnknown = unknownSet.has(r.code);
+                    const f = rowFields(r);
                     return (
                       <tr key={r.code} className="border-t border-border/60">
-                        <td className="p-2">
-                          <Checkbox
-                            checked={r.include}
-                            onCheckedChange={(v) => edit(r.code, { include: v === true })}
-                            aria-label={`Include ${r.code}`}
-                          />
-                        </td>
-                        <td className="p-2">
-                          <div className="font-medium text-text-heading">
-                            {r.code}
-                            {existing.has(r.code) && (
-                              <span className="ml-2 text-xs font-normal text-text-muted">
-                                already added, will update
-                              </span>
-                            )}
-                          </div>
-                          {name && (
-                            <div className="text-xs text-text-body">{name}</div>
-                          )}
-                          {isUnknown && (
-                            <div className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
-                              <AlertTriangle className="h-3 w-3" />
-                              Not in the catalog. Check for a typo.
-                            </div>
-                          )}
-                        </td>
-                        <td className="p-2">
-                          <TermSelect
-                            value={r.term}
-                            onChange={(term) =>
-                              edit(r.code, { term, status: defaultStatusForTerm(term) })
-                            }
-                            label={`Term for ${r.code}`}
-                          />
-                        </td>
-                        <td className="p-2">
-                          <GradeSelect
-                            value={r.grade}
-                            onChange={(grade) => edit(r.code, { grade })}
-                            label={`Grade for ${r.code}`}
-                          />
-                        </td>
-                        <td className="p-2">
-                          <StatusSelect
-                            value={r.status}
-                            onChange={(status) => edit(r.code, { status })}
-                            label={`Status for ${r.code}`}
-                          />
-                        </td>
+                        <td className="p-2">{f.include}</td>
+                        <td className="p-2">{f.course}</td>
+                        <td className="p-2">{f.term()}</td>
+                        <td className="p-2">{f.grade()}</td>
+                        <td className="p-2">{f.status()}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
+              {/* Phones: the table is wider than the dialog, so each row stacks. */}
+              <ul className="divide-y divide-border/60 text-sm sm:hidden">
+                {rows.map((r) => {
+                  const f = rowFields(r);
+                  return (
+                    <li key={r.code} className="space-y-2 p-3">
+                      <div className="flex items-start gap-3">
+                        <div className="pt-0.5">{f.include}</div>
+                        <div className="min-w-0 flex-1">{f.course}</div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {f.term("w-full")}
+                        {f.grade("w-full")}
+                        {f.status("w-full")}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </div>
         )}

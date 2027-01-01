@@ -79,7 +79,7 @@ export function ProfessorComparisonWidget() {
                   {professor.name}
                 </div>
                 <div className="flex items-center gap-1">
-                  <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                  <Star className="w-3 h-3 fill-current text-accent" />
                   <span className="text-xs text-text-body">
                     {professor.overall_rating
                       ? professor.overall_rating.toFixed(1)
@@ -95,9 +95,10 @@ export function ProfessorComparisonWidget() {
               variant="ghost"
               size="sm"
               onClick={() => removeProfessor(professor.id)}
-              className="h-6 w-6 p-0 hover:bg-red-100"
+              aria-label={`Remove ${professor.name} from comparison`}
+              className="h-6 w-6 p-0 hover:bg-destructive/10"
             >
-              <X className="w-3 h-3" />
+              <X className="w-3 h-3" aria-hidden="true" />
             </Button>
           </div>
         ))}
@@ -118,7 +119,7 @@ export function ProfessorComparisonWidget() {
           <Button
             variant="outline"
             onClick={clearAll}
-            className="w-full border-red-200 text-red-600 hover:bg-red-50"
+            className="w-full border-destructive/40 text-destructive hover:bg-destructive/10"
           >
             Clear All
           </Button>
@@ -196,7 +197,7 @@ export function ProfessorComparisonWidget() {
                         {/* Show last name */}
                       </div>
                       <div className="flex items-center gap-1">
-                        <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                        <Star className="w-3 h-3 fill-current text-accent" />
                         <span className="text-xs text-text-body">
                           {professor.overall_rating
                             ? professor.overall_rating.toFixed(1)
@@ -209,9 +210,10 @@ export function ProfessorComparisonWidget() {
                     size="sm"
                     variant="ghost"
                     onClick={() => removeProfessor(professor.id)}
-                    className="p-1 h-auto text-text-body hover:text-red-500"
+                    aria-label={`Remove ${professor.name} from comparison`}
+                    className="p-1 h-auto text-text-body hover:text-destructive"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3 h-3" aria-hidden="true" />
                   </Button>
                 </Card>
               ))}
@@ -223,7 +225,7 @@ export function ProfessorComparisonWidget() {
               variant="outline"
               size="sm"
               onClick={clearAll}
-              className="text-text-body hover:text-red-500"
+              className="text-text-body hover:text-destructive"
             >
               Clear All
             </Button>

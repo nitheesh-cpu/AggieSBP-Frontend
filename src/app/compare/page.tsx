@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "@/components/app-link";
 import { useSearchParams } from "next/navigation";
 import { Navigation } from "@/components/navigation";
@@ -255,20 +255,24 @@ function SearchPicker<T>({
   const [term, setTerm] = useState("");
   const [open, setOpen] = useState(false);
   const [results, setResults] = useState<T[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [settledTerm, setSettledTerm] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const debounced = useDebounced(term.trim(), 250);
+  const query = term.trim();
+  const debounced = useDebounced(query, 250);
+  const loading = query !== "" && (query !== debounced || query !== settledTerm);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const resultsId = useId();
   const full = selectedCount >= MAX_ITEMS;
 
   useEffect(() => {
     if (!debounced) {
       setResults([]);
+      setSettledTerm("");
       setError(null);
       return;
     }
     let cancelled = false;
-    setLoading(true);
     search(debounced)
       .then((items) => {
         if (cancelled) return;
@@ -281,7 +285,7 @@ function SearchPicker<T>({
         setError(err instanceof Error ? err.message : "Search failed");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setSettledTerm(debounced);
       });
     return () => {
       cancelled = true;
@@ -300,24 +304,51 @@ function SearchPicker<T>({
     from,
     term,
     results.length,
-    loading || !!error || term.trim() !== debounced,
+    loading || !!error,
   );
 
   const pick = (item: T) => {
     if (full || isSelected(getKey(item))) return;
     track("search-pick", { from, position: results.indexOf(item) + 1 });
     onPick(item);
+    inputRef.current?.focus();
+    setOpen(false);
     setTerm("");
+    setSettledTerm("");
     setResults([]);
   };
 
-  const firstPickable = results.find((r) => !isSelected(getKey(r)));
-  const showDropdown = open && term.trim().length > 0;
+  const firstPickable = loading ? undefined : results.find((r) => !isSelected(getKey(r)));
+  const showDropdown = open && !full && query !== "";
+  const status = !showDropdown
+    ? ""
+    : loading
+      ? "Searching…"
+      : error
+        ? "Couldn’t search. Try another search."
+        : results.length === 0
+          ? `No matches for "${query}"`
+          : `${results.length} ${results.length === 1 ? "match" : "matches"}. Tab to the results.`;
 
   return (
-    <div ref={containerRef} className="relative">
-      <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body dark:text-text-muted" />
+    <div
+      ref={containerRef}
+      className="relative"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && showDropdown) {
+          inputRef.current?.focus();
+          setOpen(false);
+        }
+      }}
+    >
+      <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
       <Input
+        ref={inputRef}
+        aria-label={placeholder}
+        aria-controls={showDropdown ? resultsId : undefined}
         value={term}
         disabled={full}
         placeholder={
@@ -329,31 +360,28 @@ function SearchPicker<T>({
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && firstPickable) {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === "Enter" && showDropdown && firstPickable) {
             e.preventDefault();
             pick(firstPickable);
-          } else if (e.key === "Escape") {
-            setOpen(false);
+          } else if (e.key === "ArrowDown" && showDropdown && firstPickable) {
+            e.preventDefault();
+            containerRef.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
           }
         }}
-        className="h-12 pl-10 bg-canvas border-border text-text-body placeholder:text-text-muted dark:bg-card dark:text-text-heading dark:placeholder:text-white/65"
+        className="h-12 pl-10 pr-10 bg-canvas border-border text-text-body placeholder:text-text-muted dark:bg-card dark:text-text-heading"
       />
-      {loading && (
-        <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-text-muted" />
+      <div role="status" className="sr-only">{status}</div>
+      {showDropdown && loading && (
+        <Loader2 aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 motion-safe:animate-spin text-text-muted" />
       )}
 
       {showDropdown && (
-        <div className="absolute z-30 mt-2 w-full max-h-80 overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
-          {error ? (
-            <p className="p-4 text-sm text-red-600 dark:text-red-300">{error}</p>
-          ) : results.length === 0 ? (
-            <p className="p-4 text-sm text-text-body">
-              {loading || term.trim() !== debounced
-                ? "Searching..."
-                : `No matches for "${term.trim()}"`}
-            </p>
+        <div id={resultsId} className="absolute z-30 mt-2 w-full max-h-80 overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
+          {loading || error || results.length === 0 ? (
+            <p aria-hidden className="p-4 text-sm text-text-body">{status}</p>
           ) : (
-            <ul>
+            <ul aria-label="Search results">
               {results.map((item) => {
                 const picked = isSelected(getKey(item));
                 return (
@@ -362,13 +390,16 @@ function SearchPicker<T>({
                       type="button"
                       disabled={picked}
                       onClick={() => pick(item)}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-canvas disabled:cursor-default disabled:opacity-60 dark:hover:bg-raised"
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-canvas focus-visible:-outline-offset-2 disabled:cursor-default disabled:opacity-60 dark:hover:bg-raised"
                     >
                       <div className="min-w-0">{renderItem(item)}</div>
                       {picked ? (
-                        <Check className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <>
+                          <span className="sr-only">Already added</span>
+                          <Check aria-hidden className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        </>
                       ) : (
-                        <Plus className="w-4 h-4 shrink-0 text-text-body" />
+                        <Plus aria-hidden className="w-4 h-4 shrink-0 text-text-body" />
                       )}
                     </button>
                   </li>
@@ -492,7 +523,7 @@ function Row({
             <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
               <div className="min-w-0 grow">{cell}</div>
               {isBest && (
-                <span className="shrink-0 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white dark:bg-emerald-500 dark:text-black">
+                <span className="shrink-0 rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-medium text-white dark:bg-emerald-500 dark:text-black">
                   Best
                 </span>
               )}
@@ -528,7 +559,7 @@ function ComparisonTable({
 }) {
   return (
     <Card className={`overflow-hidden p-0 ${cardClass}`}>
-      <div className="overflow-x-auto">
+      <div role="region" aria-label="Comparison table" tabIndex={0} className="overflow-x-auto focus-visible:-outline-offset-2">
         {/* Fixed layout keeps the compared columns equal width; the min width
             makes extra columns scroll instead of squeezing on phones. */}
         <table
@@ -774,7 +805,7 @@ function CourseComparison() {
 
       {failedIds.length > 0 && (
         <Card className={`p-4 ${cardClass}`}>
-          <div className="flex flex-wrap items-center gap-2 text-sm text-red-700 dark:text-red-300">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-destructive">
             Couldn&apos;t load {failedIds.join(", ")}.
             {failedIds.map((id) => (
               <Button
@@ -1155,7 +1186,7 @@ function ProfessorComparison() {
 
       {error ? (
         <Card className={`p-6 ${cardClass}`}>
-          <p className="text-sm text-red-700 dark:text-red-300">
+          <p className="text-sm text-destructive">
             Couldn&apos;t load professors: {error}
           </p>
         </Card>
@@ -1449,8 +1480,7 @@ function ComparePageContent() {
         <main className="pt-10 pb-20 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
-          <div
-            role="tablist"
+          <nav
             aria-label="What to compare"
             className="mx-auto mb-6 grid max-w-md grid-cols-2 gap-1 rounded-xl border border-border bg-card p-1"
           >
@@ -1462,8 +1492,7 @@ function ComparePageContent() {
                   href={`/compare?tab=${value}`}
                   replace
                   scroll={false}
-                  role="tab"
-                  aria-selected={active}
+                  aria-current={active ? "page" : undefined}
                   onClick={() => {
                     if (!active) track("compare-tab", { tab: value });
                   }}
@@ -1478,7 +1507,7 @@ function ComparePageContent() {
                 </Link>
               );
             })}
-          </div>
+          </nav>
 
           {tab === "courses" ? <CourseComparison /> : <ProfessorComparison />}
 

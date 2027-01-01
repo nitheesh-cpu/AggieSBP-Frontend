@@ -4,10 +4,13 @@ import assert from "node:assert/strict";
 
 import type { CourseDetail } from "./api.ts";
 import {
+  courseGpaSummary,
   courseJsonLd,
+  courseSubjectCode,
   departmentBreadcrumbJsonLd,
   faqJsonLd,
   jsonLdString,
+  professorAnswerSummary,
   professorJsonLd,
   siteGraphJsonLd,
   SEAT_ALERT_FAQ,
@@ -121,6 +124,77 @@ test("professorJsonLd has a profile and breadcrumbs, no rating data", () => {
   assert.deepEqual(
     crumbs.itemListElement.map((i: any) => [i.position, i.name, i.item]),
     [[1, "AggieSB+", SITE], [2, "Professors", `${SITE}/professors`], [3, "Doug Klein", url]],
+  );
+});
+
+test("courseGpaSummary formats real GPA and scope, returns null without data", () => {
+  assert.equal(
+    courseGpaSummary({ code: "csce314", avgGPA: 3.42, gpaScope: "recent", gpaLastYear: null }),
+    "The average GPA for CSCE 314 at Texas A&M is 3.42 (last 4 semesters).",
+  );
+  assert.equal(
+    courseGpaSummary({ code: "MATH 151", avgGPA: 2.8, gpaScope: "all", gpaLastYear: "2025" }),
+    "The average GPA for MATH 151 at Texas A&M is 2.80 (all semesters through 2025).",
+  );
+  assert.equal(
+    courseGpaSummary({ code: "MATH 151", avgGPA: 2.8, gpaScope: "all", gpaLastYear: null }),
+    "The average GPA for MATH 151 at Texas A&M is 2.80 (all semesters on record).",
+  );
+  assert.equal(courseGpaSummary({ code: "CSCE 314", avgGPA: -1 }), null);
+});
+
+test("courseSubjectCode extracts the subject prefix", () => {
+  assert.equal(courseSubjectCode("csce314"), "CSCE");
+  assert.equal(courseSubjectCode("MATH 151"), "MATH");
+  assert.equal(courseSubjectCode("bad"), null);
+});
+
+test("professorAnswerSummary builds a factual sentence from real fields", () => {
+  assert.equal(
+    professorAnswerSummary({
+      name: "  Jane Doe ",
+      overall_rating: 4.3,
+      total_reviews: 42,
+      would_take_again_percent: 87.6,
+      courses: [
+        { course_id: "CSCE121", reviews_count: 10 },
+        { course_id: "CSCE 314", reviews_count: 5 },
+      ] as any,
+    }),
+    "Jane Doe is rated 4.3/5 at Texas A&M from 42 student reviews, with 88% saying they would take again. Teaches CSCE 121 and CSCE 314.",
+  );
+  assert.equal(
+    professorAnswerSummary({
+      name: "No Data",
+      overall_rating: null,
+      total_reviews: 0,
+      would_take_again_percent: null,
+      courses: [],
+    }),
+    null,
+  );
+});
+
+test("courseJsonLd uses department breadcrumb when avgGPA is present", () => {
+  const [, crumbs] = courseJsonLd(
+    {
+      code: "csce314",
+      name: "Programming Languages",
+      description: "",
+      credits: 3,
+      prerequisites: undefined,
+      avgGPA: 3.42,
+    },
+    SITE,
+  ) as [Record<string, unknown>, { itemListElement: Array<{ position: number; item: string; name: string }> }];
+  assert.deepEqual(
+    crumbs.itemListElement.map((i) => [i.position, i.name, i.item]),
+    [
+      [1, "AggieSB+", SITE],
+      [2, "Departments", `${SITE}/departments`],
+      [3, "CSCE", `${SITE}/departments/CSCE`],
+      [4, "CSCE 314", `${SITE}/course/CSCE314`],
+    ],
   );
 });
 

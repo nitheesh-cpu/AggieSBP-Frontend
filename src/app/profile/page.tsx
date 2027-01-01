@@ -9,7 +9,6 @@ import {
 import { useRouter } from "next/navigation";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import { motion } from "motion/react";
 import {
   deleteMyAccount,
   getAccountSummary,
@@ -100,7 +99,7 @@ function DeleteAccountSection() {
   }
 
   return (
-    <Card className="overflow-hidden border-destructive/30 bg-white/70 shadow-md backdrop-blur-md dark:bg-card">
+    <Card className="overflow-hidden border-destructive/30 bg-card">
       <CardContent className="space-y-4 p-6 sm:p-8">
         <div className="space-y-1">
           <h2 className="text-lg font-medium text-text-heading">
@@ -118,7 +117,7 @@ function DeleteAccountSection() {
           <Button
             variant="outline"
             onClick={() => setOpen(true)}
-            className="w-full rounded-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
+            className="w-full rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
           >
             <Trash2 className="h-4 w-4" />
             Delete my account
@@ -143,6 +142,7 @@ function DeleteAccountSection() {
               autoCapitalize="characters"
               spellCheck={false}
               disabled={pending}
+              autoFocus
               className="max-w-sm font-mono"
             />
             {error && (
@@ -154,7 +154,8 @@ function DeleteAccountSection() {
               <Button
                 onClick={handleDelete}
                 disabled={!confirmed || pending}
-                className="rounded-full bg-destructive text-white hover:bg-destructive/90"
+                variant="destructive"
+                className="rounded-full"
               >
                 {pending ? "Deleting…" : "Permanently delete account"}
               </Button>
@@ -219,32 +220,20 @@ function ProfileContent() {
 
       <main className="relative z-10 flex-grow px-4 pb-20 pt-24 sm:px-6 sm:pt-28">
         <div className="mx-auto max-w-5xl space-y-8 sm:space-y-10">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="space-y-2"
-          >
-            <p className="text-xs font-medium tracking-[0.18em] text-text-muted">
-              Account
-            </p>
+          <div className="space-y-2">
             <h1 className="text-[32px] leading-tight font-medium text-text-heading sm:text-4xl">
               Profile
             </h1>
             <p className="max-w-2xl text-sm text-text-body">
               Manage your account and notification preferences.
             </p>
-          </motion.div>
+          </div>
 
           {/* Account card */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-          >
-            <Card className="overflow-hidden border-border/70 bg-white/70 shadow-md backdrop-blur-md dark:border-border dark:bg-card">
+          <div>
+            <Card className="overflow-hidden border-border bg-card">
               <CardContent className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-                <div className="flex items-start gap-4 sm:gap-5">
+                <div className="flex min-w-0 items-start gap-4 sm:gap-5">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border bg-raised">
                     <User strokeWidth={1.5} className="h-6 w-6 text-text-muted" />
                   </div>
@@ -320,15 +309,11 @@ function ProfileContent() {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-          >
+          <div>
             <DeleteAccountSection />
-          </motion.div>
+          </div>
         </div>
       </main>
 

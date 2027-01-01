@@ -52,6 +52,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.8,
     },
+    {
+      url: `${SITE_URL}/discover/dept`,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/dashboard`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/mcp`,
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
     // The seat-alert landing page answers "TAMU seat alert" searches (D-056)
     {
       url: `${SITE_URL}/alerts`,

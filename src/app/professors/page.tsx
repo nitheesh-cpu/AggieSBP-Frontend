@@ -1,11 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  MotionConfig,
-  motion,
-  useReducedMotion,
-} from "motion/react";
+import { MotionConfig } from "motion/react";
 import { Navigation } from "@/components/navigation";
 import { PageBanner } from "@/components/page-banner";
 import { Footer } from "@/components/footer";
@@ -36,8 +32,6 @@ function formatCompactCount(value: number) {
 }
 
 export default function ProfessorsPage() {
-  const shouldReduceMotion = useReducedMotion();
-  const [hasMounted, setHasMounted] = React.useState(false);
   const [professors, setProfessors] = useState<Professor[]>([]);
   const [searchInput, setSearchInput] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
@@ -57,11 +51,6 @@ export default function ProfessorsPage() {
   // Professors' RateMyProfessor course labels include free-text junk
   // ("BBQCLASS", "206"), so only official subjects are shown.
   const { subjects: departments, codes: officialCodes } = useOfficialSubjects();
-
-  // Ensure we only run "initial" enter animations once per mount.
-  React.useEffect(() => {
-    setHasMounted(true);
-  }, []);
 
   // Debounce typing so each keystroke doesn't hit the API.
   useEffect(() => {
@@ -133,7 +122,8 @@ export default function ProfessorsPage() {
 
   const goToPage = (page: number) => {
     setCurrentPage(Math.max(1, page));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   const trackPick = (index: number) => {
@@ -235,7 +225,7 @@ export default function ProfessorsPage() {
 
             {/* Results Summary */}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-text-body text-sm">
+              <p role="status" className="text-text-body text-sm">
                 {loading
                   ? "Loading professors"
                   : professors.length === 0
@@ -251,8 +241,8 @@ export default function ProfessorsPage() {
 
             {/* Error State */}
             {!loading && error && (
-              <Card className="p-8 mb-12 bg-red-50 border-red-200 dark:bg-red-950/40 dark:border-red-500/30">
-                <div className="text-center text-red-700 dark:text-red-200">
+              <Card role="alert" className="p-8 mb-12 border-destructive/30 bg-destructive/10">
+                <div className="text-center text-destructive">
                   Couldn&apos;t load professors. Please try again in a moment.
                 </div>
               </Card>
@@ -260,32 +250,15 @@ export default function ProfessorsPage() {
 
             {/* Professor Grid */}
             {!error && (
-              <motion.div
-                key={`${currentPage}-${searchTerm}-${departmentFilter}-${minRating ?? ""}`}
-                className={`mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4 xl:grid-cols-3 transition-opacity ${loading ? "opacity-50" : ""}`}
-                initial={
-                  shouldReduceMotion ? false : hasMounted ? false : "hidden"
-                }
-                animate="visible"
-                variants={{
-                  hidden: { opacity: 1 },
-                  visible: {
-                    opacity: 1,
-                    transition: { staggerChildren: 0.04 },
-                  },
-                }}
+              <div
+                aria-busy={loading}
+                className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4 xl:grid-cols-3"
               >
                 {professors.map((professor, i) => {
                   const depts = realDepartments(professor);
                   const courses = realCourses(professor);
                   return (
-                    <motion.div
-                      key={professor.id}
-                      variants={{
-                        hidden: { opacity: 0, y: 20 },
-                        visible: { opacity: 1, y: 0 },
-                      }}
-                    >
+                    <div key={professor.id} className="min-w-0">
                       <Card className="group relative h-full gap-0 overflow-clip border-border bg-card p-0 shadow-none transition-colors duration-150 hover:border-maroon-edge">
                         {/* Header: name, departments and the rating */}
                         <div className="flex items-start gap-3 px-5 pt-5">
@@ -297,15 +270,15 @@ export default function ProfessorsPage() {
                               .slice(0, 2)}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <Link
-                              href={`/professor/${professor.id}`}
-                              onClick={() => trackPick(i)}
-                              className="group/name"
-                            >
-                              <h3 className="line-clamp-1 text-base font-medium leading-6 text-text-heading underline-offset-4 group-hover/name:underline">
+                            <h2 className="line-clamp-1 text-base font-medium leading-6 text-text-heading">
+                              <Link
+                                href={`/professor/${professor.id}`}
+                                onClick={() => trackPick(i)}
+                                className="after:absolute after:inset-0 after:rounded-xl hover:underline underline-offset-4 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
+                              >
                                 {professor.name}
-                              </h3>
-                            </Link>
+                              </Link>
+                            </h2>
                             {depts.length > 0 && (
                               <div className="mt-1 flex flex-wrap gap-1">
                                 {depts.slice(0, 3).map((dept) => (
@@ -314,7 +287,9 @@ export default function ProfessorsPage() {
                                     key={dept}
                                     onClick={() => setDepartmentFilter(dept)}
                                     title={`Show ${dept} professors`}
-                                    className="h-5 rounded border border-border px-1.5 font-mono text-[11px] text-text-muted transition-colors duration-150 hover:border-border-strong hover:text-text-heading"
+                                    aria-label={`Show ${dept} professors`}
+                                    aria-pressed={departmentFilter === dept}
+                                    className="relative z-10 min-h-6 rounded border border-border px-1.5 font-mono text-xs text-text-muted transition-colors duration-150 hover:border-border-strong hover:text-text-heading"
                                   >
                                     {dept}
                                   </button>
@@ -329,7 +304,7 @@ export default function ProfessorsPage() {
                                 <span className="text-xs text-text-muted">/5</span>
                               ) : null}
                             </span>
-                            <span className="text-[11px] text-text-muted">rating</span>
+                            <span className="text-xs text-text-muted">rating</span>
                           </div>
                         </div>
 
@@ -384,22 +359,18 @@ export default function ProfessorsPage() {
                           </div>
                         </div>
 
-                        <div className="relative mt-auto border-t border-border pt-3">
-                          <Link
-                            href={`/professor/${professor.id}`}
-                            onClick={() => trackPick(i)}
-                            className="inline-flex items-center gap-1 text-sm text-text-body transition-colors duration-150 hover:text-text-heading"
-                          >
+                        <div aria-hidden className="mt-auto border-t border-border pt-3">
+                          <span className="inline-flex items-center gap-1 text-sm text-text-body group-hover:text-text-heading">
                             View profile
                             <ChevronRight strokeWidth={1.5} className="h-4 w-4" />
-                          </Link>
+                          </span>
                         </div>
                         </div>
                       </Card>
-                    </motion.div>
+                    </div>
                   );
                 })}
-              </motion.div>
+              </div>
             )}
 
             {/* No profile matched the name: instructors with no reviews yet */}
@@ -412,9 +383,9 @@ export default function ProfessorsPage() {
               !(instructorLookup && instructorCount !== 0) && (
               <div className="text-center py-16">
                 <GraduationCap className="w-16 h-16 text-text-muted mx-auto mb-4" />
-                <h3 className="text-2xl font-medium text-text-heading mb-2">
+                <h2 className="text-2xl font-medium text-text-heading mb-2">
                   No professors found
-                </h3>
+                </h2>
                 <p className="text-text-body">
                   Check the spelling, or clear the department and rating
                   filters.
@@ -424,7 +395,7 @@ export default function ProfessorsPage() {
 
             {/* Pagination Controls */}
             {!error && (currentPage > 1 || hasNextPage) && (
-              <div className="flex items-center justify-center gap-3 mt-8">
+              <nav aria-label="Professor results pages" className="flex flex-wrap items-center justify-center gap-3 mt-8">
                 <Button
                   variant="outline"
                   size="sm"
@@ -435,7 +406,7 @@ export default function ProfessorsPage() {
                   <ChevronLeft className="w-4 h-4" />
                   Previous
                 </Button>
-                <span className="text-sm text-text-body">
+                <span aria-current="page" className="text-sm text-text-body">
                   Page {currentPage}
                 </span>
                 <Button
@@ -448,7 +419,7 @@ export default function ProfessorsPage() {
                   Next
                   <ChevronRight className="w-4 h-4" />
                 </Button>
-              </div>
+              </nav>
             )}
           </div>
         </main>

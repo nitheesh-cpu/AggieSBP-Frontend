@@ -103,7 +103,7 @@ export function McpPromoToast() {
       className="fixed bottom-5 right-5 z-40 hidden w-80 rounded-xl border border-border bg-card p-4 shadow-lg lg:block"
     >
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-accent-gold/15 dark:text-accent-gold">
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-raised text-text-heading">
           <Plug strokeWidth={1.5} className="h-4 w-4" aria-hidden />
         </div>
         <div className="min-w-0 flex-1">

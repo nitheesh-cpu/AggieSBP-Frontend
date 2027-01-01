@@ -60,17 +60,14 @@ function AnimatedSection({
   );
 }
 
-// Sample data for demonstrations
+// Sample data for demonstrations. No GPA, rating or count figures: the demo
+// shows placeholder shapes instead of made-up numbers (D-012).
 const sampleCourses = [
   {
     id: "csce121",
     code: "CSCE 121",
     name: "Introduction to Program Design and Concepts",
-    avgGPA: 3.18,
     credits: 4,
-    difficulty: "Medium",
-    rating: 4.6,
-    enrollment: 450,
     description:
       "Computation to solve problems. Methods of computing, algorithm development, programming concepts, and data abstraction.",
   },
@@ -78,11 +75,7 @@ const sampleCourses = [
     id: "math251",
     code: "MATH 251",
     name: "Engineering Mathematics III",
-    avgGPA: 2.87,
     credits: 3,
-    difficulty: "High",
-    rating: 3.9,
-    enrollment: 320,
     description:
       "Sequences, series, vectors, partial derivatives, multiple integrals, vector calculus.",
   },
@@ -111,18 +104,10 @@ const sampleCourses = [
 
 const sampleReview = {
   id: "1",
-  overall_rating: 4.5,
-  clarity_rating: 4.0,
-  difficulty_rating: 3.5,
-  helpful_rating: 4.5,
-  would_take_again: true,
   grade: "A",
-  review_text:
-    "Great professor! Explains concepts clearly and is always willing to help during office hours. The assignments are challenging but fair.",
+  review_text: "Explains concepts clearly and holds useful office hours.",
   review_date: "2024-01-15",
   tags: ["Clear Explanations", "Helpful", "Fair Grading"],
-  thumbs_up: 12,
-  thumbs_down: 2,
 };
 
 export default function AboutPage() {
@@ -157,7 +142,8 @@ export default function AboutPage() {
         <main className="pt-24 pb-20">
           <div className="max-w-7xl mx-auto px-6">
             {/* Hero Section */}
-            <AnimatedSection delay={0.02} className="mb-16">
+            {/* Plain section: the hero is above the fold and must not start invisible (D-007). */}
+            <section className="mb-16">
               <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-16 items-center">
                 <div className="lg:col-span-3">
                   <Badge
@@ -205,7 +191,7 @@ export default function AboutPage() {
                   </div>
                 </div>
               </div>
-            </AnimatedSection>
+            </section>
 
             {/* Who runs it and data sources */}
             {/* Plain section, not AnimatedSection: it can sit above the fold (D-007). */}
@@ -302,6 +288,7 @@ export default function AboutPage() {
                     <div className="relative mb-4">
                       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-text-body dark:text-text-muted" />
                       <Input
+                        aria-label="Search courses"
                         placeholder="Search courses (try 'CSCE' or 'calculus')"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -323,7 +310,7 @@ export default function AboutPage() {
                         .map((course) => (
                           <div
                             key={course.id}
-                            className="p-3 bg-black/30 rounded border border-white/10"
+                            className="p-3 bg-raised rounded border border-border"
                           >
                             <div className="flex items-center justify-between">
                               <div>
@@ -334,28 +321,17 @@ export default function AboutPage() {
                                   {course.name}
                                 </div>
                                 <div className="flex items-center gap-2 mt-1">
-                                  <Badge
-                                    variant="outline"
-                                    className="border-border text-text-body"
-                                  >
-                                    GPA: {course.avgGPA}
-                                  </Badge>
-                                  <Badge
-                                    variant="outline"
-                                    className="border-border text-text-body"
-                                  >
-                                    {course.difficulty}
-                                  </Badge>
+                                  <div className="flex items-center gap-1 text-sm text-text-muted">
+                                    GPA <span aria-hidden className="inline-block h-4 w-10 rounded bg-raised" />
+                                  </div>
                                   <div className="flex items-center gap-1">
-                                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                                    <span className="text-xs text-text-body">
-                                      {course.rating}
-                                    </span>
+                                    <Star aria-hidden className="w-3 h-3 fill-current text-accent" />
+                                    <span aria-hidden className="inline-block h-3 w-8 rounded bg-raised" />
                                   </div>
                                 </div>
                               </div>
-                              <Button size="sm" variant="outline">
-                                <Eye className="w-4 h-4" />
+                              <Button size="sm" variant="outline" aria-label={`View ${course.code}`}>
+                                <Eye className="w-4 h-4" aria-hidden />
                               </Button>
                             </div>
                           </div>
@@ -395,10 +371,10 @@ export default function AboutPage() {
                       </Button>
                     </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div className="text-center p-3 bg-canvas rounded border border-border dark:bg-card">
-                        <div className="text-lg font-medium text-text-heading">
-                          {sampleCourses[0].avgGPA}
+                        <div className="flex h-7 items-center justify-center">
+                          <span aria-hidden className="inline-block h-4 w-10 rounded bg-raised" />
                         </div>
                         <div className="text-sm text-text-muted">
                           Avg GPA
@@ -413,19 +389,9 @@ export default function AboutPage() {
                         </div>
                       </div>
                       <div className="text-center p-3 bg-canvas rounded border border-border dark:bg-card">
-                        <div className="text-lg font-medium text-text-heading">
-                          {sampleCourses[0].difficulty}
-                        </div>
-                        <div className="text-sm text-text-muted">
-                          Difficulty
-                        </div>
-                      </div>
-                      <div className="text-center p-3 bg-canvas rounded border border-border dark:bg-card">
-                        <div className="flex items-center justify-center gap-1">
-                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                          <span className="text-lg font-medium text-text-heading">
-                            {sampleCourses[0].rating}
-                          </span>
+                        <div className="flex h-7 items-center justify-center gap-1">
+                          <Star aria-hidden className="w-4 h-4 fill-current text-accent" />
+                          <span aria-hidden className="inline-block h-4 w-10 rounded bg-raised" />
                         </div>
                         <div className="text-sm text-text-muted">
                           Rating
@@ -454,7 +420,7 @@ export default function AboutPage() {
                         {sampleCourses.map((course) => (
                           <div
                             key={course.id}
-                            className="p-3 bg-black/30 rounded border border-white/10"
+                            className="p-3 bg-raised rounded border border-border"
                           >
                             <div className="flex items-center justify-between">
                               <div>
@@ -470,8 +436,9 @@ export default function AboutPage() {
                                 variant="outline"
                                 onClick={() => addToComparison(course.id)}
                                 disabled={selectedCourses.includes(course.id)}
+                                aria-label={`Add ${course.code} to compare`}
                               >
-                                <Plus className="w-4 h-4" />
+                                <Plus className="w-4 h-4" aria-hidden />
                               </Button>
                             </div>
                           </div>
@@ -528,9 +495,10 @@ export default function AboutPage() {
                                       onClick={() =>
                                         removeFromComparison(courseId)
                                       }
-                                      className="text-red-500 hover:text-red-600"
+                                      aria-label={`Remove ${course.code} from compare`}
+                                      className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/40"
                                     >
-                                      <Minus className="w-4 h-4" />
+                                      <Minus className="w-4 h-4" aria-hidden />
                                     </Button>
                                   </div>
 
@@ -539,9 +507,7 @@ export default function AboutPage() {
                                       <span className="text-sm text-text-muted">
                                         GPA
                                       </span>
-                                      <span className="font-medium text-text-heading">
-                                        {course.avgGPA}
-                                      </span>
+                                      <span aria-hidden className="inline-block h-4 w-10 rounded bg-raised" />
                                     </div>
                                     <div className="flex items-center justify-between">
                                       <span className="text-sm text-text-muted">
@@ -550,17 +516,6 @@ export default function AboutPage() {
                                       <span className="font-medium text-text-heading">
                                         {course.credits}
                                       </span>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                      <span className="text-sm text-text-muted">
-                                        Difficulty
-                                      </span>
-                                      <Badge
-                                        variant="outline"
-                                        className="border-border text-text-body"
-                                      >
-                                        {course.difficulty}
-                                      </Badge>
                                     </div>
                                   </div>
                                 </Card>
@@ -588,17 +543,10 @@ export default function AboutPage() {
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
                         <div className="flex items-center gap-1 border border-border text-text-heading px-2 py-1 rounded-full">
-                          <Star className="w-4 h-4 fill-current" />
-                          <span className="text-sm font-medium">
-                            {sampleReview.overall_rating}
-                          </span>
+                          <Star aria-hidden className="w-4 h-4 fill-current text-accent" />
+                          <span aria-hidden className="inline-block h-4 w-6 rounded bg-raised" />
                         </div>
-                        <Badge
-                          variant="outline"
-                          className="bg-raised text-white border-transparent"
-                        >
-                          CSCE 121
-                        </Badge>
+                        <span className="code-tag">CSCE 121</span>
                         <Badge
                           variant="outline"
                           className="border-border bg-transparent text-text-body"
@@ -617,11 +565,11 @@ export default function AboutPage() {
                       </div>
                     </div>
 
-                    <blockquote className="text-text-body mb-4 leading-relaxed bg-canvas p-3 rounded-lg border-l-2 border-border-strong">
+                    <blockquote className="text-text-body mb-4 leading-relaxed bg-canvas p-3 rounded-lg border border-border">
                       &quot;{sampleReview.review_text}&quot;
                     </blockquote>
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap gap-1">
                         {sampleReview.tags.map((tag, index) => (
                           <Badge
@@ -634,20 +582,14 @@ export default function AboutPage() {
                         ))}
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-1 bg-green-100 px-2 py-1 rounded-full">
-                          <TrendingUp className="w-3 h-3 text-green-600" />
-                          <span className="font-medium text-green-600 text-xs">
-                            {sampleReview.thumbs_up}
-                          </span>
+                        <div className="flex items-center gap-1 bg-raised px-2 py-1 rounded-full text-text-body">
+                          <TrendingUp className="w-3 h-3" aria-hidden />
+                          <span aria-hidden className="inline-block h-3 w-4 rounded bg-canvas" />
                         </div>
-                        {sampleReview.thumbs_down > 0 && (
-                          <div className="flex items-center gap-1 bg-red-100 px-2 py-1 rounded-full">
-                            <TrendingDown className="w-3 h-3 text-red-600" />
-                            <span className="font-medium text-red-600 text-xs">
-                              {sampleReview.thumbs_down}
-                            </span>
-                          </div>
-                        )}
+                        <div className="flex items-center gap-1 bg-raised px-2 py-1 rounded-full text-text-body">
+                          <TrendingDown className="w-3 h-3" aria-hidden />
+                          <span aria-hidden className="inline-block h-3 w-4 rounded bg-canvas" />
+                        </div>
                       </div>
                     </div>
                   </Card>
